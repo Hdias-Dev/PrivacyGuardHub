@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 import json
-import httpcore
+import ssl
 
 from core import geonode
 from core.config import ACTIONS, Config
@@ -93,45 +93,82 @@ class HubProxyTests(TestCase):
     def test_real_httpx_socks5h_handshake_and_disconnect(self):
         g = self.guard
         body = b'{"ip":"9.9.9.9"}'
-        reply = b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(body) + body
-        stream = httpcore.MockStream([b"\x05\x00",b"\x05\x00\x00\x01"+bytes(6),reply])
-        with patch.object(httpcore.SyncBackend,"connect_tcp",return_value=stream) as dial, \
-                patch.object(stream,"write",wraps=stream.write) as write:
+        reply = b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: %d\r\n\r\n" % len(body) + body
+        sock = MagicMock()
+        sock.recv.side_effect = [b"\x05", b"\x00", b"\x05\x00\x00", b"\x01", bytes(6), reply]
+        with patch("socket.create_connection", return_value=sock) as dial, \
+                patch.object(ssl.SSLContext, "wrap_socket", return_value=sock) as tls:
             g.set_hub_proxy(self.key,0)
-            self.assertEqual(write.call_args_list[0].args[0],b"\x05\x01\x00")
-            self.assertEqual(write.call_args_list[1].args[0],b"\x05\x01\x00\x03\x0dapi.ipify.org\x01\xbb")
-            self.assertEqual(dial.call_args.kwargs["host"],"8.8.8.8")
-            self.assertEqual(dial.call_args.kwargs["port"],1080)
+            self.assertEqual(sock.sendall.call_args_list[0].args[0],b"\x05\x01\x00")
+            self.assertEqual(sock.sendall.call_args_list[1].args[0],b"\x05\x01\x00\x03\x0dapi.ipify.org\x01\xbb")
+            self.assertEqual(dial.call_args.args[0],("8.8.8.8",1080))
+            self.assertGreater(dial.call_args.args[1],0)
+            self.assertEqual(tls.call_args.kwargs["server_hostname"],"api.ipify.org")
             dial.reset_mock()
-            dial.side_effect = httpcore.ConnectError("proxy down")
+            dial.side_effect = OSError("proxy down")
             with self.assertRaises(UserError):
                 g.get("https://example.org","download")
             self.assertEqual(dial.call_count,1)
-            self.assertEqual(dial.call_args.kwargs["host"],"8.8.8.8")
+            self.assertEqual(dial.call_args.args[0],("8.8.8.8",1080))
             self.assertEqual(g.hub_proxy,self.key)
 
-    def test_ui_offer_only_on_success_and_explicit_consent(self):
-        tab = MagicMock(free_busy=False,unlocked=True,free_keys=set())
+    def test_unresponsive_socks_greeting_and_connect_have_timeout(self):
+        for replies in ([TimeoutError()], [b"\x05\x00", TimeoutError()]):
+            sock = MagicMock()
+            sock.recv.side_effect = replies
+            with patch("socket.create_connection",return_value=sock) as dial:
+                self.assertIsNone(self.guard.proxy_exit("8.8.8.8",1080,0))
+            self.assertEqual(dial.call_args.args[1],3.0)
+            sock.settimeout.assert_not_called()
+            sock.close.assert_called_once()
+            self.assertFalse(self.guard.resources)
+
+    def test_late_response_cannot_connect_after_timeout(self):
+        tab = self.proxy_tab()
+        app = tab.app
+        started, release, returned = Event(), Event(), Event()
+
+        def hang(*args):
+            started.set()
+            release.wait(5)
+            returned.set()
+            return '{"ip":"9.9.9.9"}'
+
+        with patch.object(self.guard,"get",side_effect=hang), patch.object(geonode,"VERIFY_SECONDS",.25):
+            try:
+                Tunnels.toggle_proxy(tab)
+                self.assertTrue(started.wait(1))
+                app.runner.futures[app.activity.current].result(timeout=1)
+                App.poll(app)
+                self.assertFalse(tab.free_busy)
+                self.assertFalse(app.activity.running)
+                self.assertFalse(self.guard.hub_proxy)
+                self.assertIn("не ответил",app.toast.notify.call_args.args[0])
+                app.status.configure.assert_called_with(text=IDLE)
+                self.assertFalse(returned.is_set())
+            finally:
+                release.set()
+        self.assertTrue(returned.wait(1))
+        self.assertEqual(self.guard.epoch,0)
+        self.assertEqual(self.guard.config.action_routing,self.routes)
+        self.connect()
+        self.assertEqual(self.guard.hub_proxy,self.key)
+
+    def test_ui_auto_connect_after_one_confirmation(self):
+        tab = MagicMock(free_busy=False,unlocked=True,tm=self.tm)
         tab.app.guard = self.guard
-        tab.free_options = {"GeoNode test":self.key}
-        tab.free_choice.get.return_value = "GeoNode test"
-        tab.toggle_proxy.side_effect = lambda:Tunnels.toggle_proxy(tab)
-        with patch("gui.views.tunnels_tab.confirm",side_effect=[True,False,True]) as consent:
+        with patch("gui.views.tunnels_tab.confirm",return_value=True) as consent:
             Tunnels.free_ips(tab,True)
-            finish = tab.app.run.call_args.args[2]
-            finish(geonode.FreeResult(0,0,0,2))
-            tab.toggle_proxy.assert_not_called()
-            finish(geonode.FreeResult(1,1,0,2))
-            self.assertEqual(consent.call_count,2)
-            self.assertEqual(tab.app.run.call_count,1)
-            self.assertEqual(self.guard.hub_proxy,"")
-            finish(geonode.FreeResult(1,1,0,2))
-            self.assertEqual(tab.app.run.call_count,2)
-            work,done = tab.app.run.call_args.args[1:]
-            with patch.object(self.guard,"get",return_value='{"ip":"9.9.9.9"}'):
+            work, done = tab.app.run.call_args.args[1:]
+            with patch.object(self.guard,"get",side_effect=['{"ip":"1.1.1.1"}','{"data":[]}']), \
+                    patch.object(self.guard,"proxy_exit",return_value="9.9.9.9"):
                 done(work(Token(Queue())))
             self.assertEqual(self.guard.hub_proxy,self.key)
             self.assertFalse(tab.free_busy)
+            consent.assert_called_once()
+            tab.toggle_proxy.assert_not_called()
+            tab.show_health.assert_called_once()
+            self.assertEqual(tab.app.run.call_count,1)
 
     def proxy_tab(self):
         app = MagicMock(closing=False, splash=None, callbacks={}, guard=self.guard)
@@ -201,6 +238,36 @@ class HubProxyTests(TestCase):
         self.assertFalse(app.activity.running)
         app.status.configure.assert_called_with(text=IDLE)
         app.toast.notify.assert_called_once_with("Отменено", True)
+
+    def test_cancel_or_offline_releases_ui_before_proxy_returns(self):
+        for offline in (False, True):
+            with self.subTest(offline=offline):
+                tab = self.proxy_tab()
+                app = tab.app
+                started, release = Event(), Event()
+
+                def blocked(*args):
+                    started.set()
+                    release.wait(5)
+                    return '{"ip":"9.9.9.9"}'
+
+                with patch.object(self.guard, "get", side_effect=blocked):
+                    try:
+                        Tunnels.toggle_proxy(tab)
+                        job = app.activity.current
+                        self.assertTrue(started.wait(1))
+                        if offline:
+                            self.guard.switch(True)
+                        else:
+                            app.runner.cancel(job)
+                        app.runner.futures[job].result(timeout=1)
+                        App.poll(app)
+                        self.assertFalse(tab.free_busy)
+                        self.assertFalse(app.activity.running)
+                        self.assertEqual(self.guard.hub_proxy, "")
+                        app.status.configure.assert_called_with(text=IDLE)
+                    finally:
+                        release.set()
 
     def test_proxy_disconnect_resets_progress(self):
         self.connect()

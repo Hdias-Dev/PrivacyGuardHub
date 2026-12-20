@@ -2,6 +2,7 @@
 from concurrent.futures import CancelledError
 import json
 from pathlib import Path
+from threading import Event
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
@@ -145,13 +146,14 @@ class GeoNodeTests(TestCase):
 
     def test_probe_isolated_and_fixed_target(self):
         g = NetworkGuard(Config(offline_mode=False))
-        with patch("httpx.Client") as client:
+        with patch("httpx.Client") as client, patch("httpx_socks.SyncProxyTransport.from_url") as transport:
             stream = client.return_value.stream
             res = stream.return_value.__enter__.return_value
             res.status_code = 200
             res.iter_raw.return_value = [b'{"ip":"9.9.',b'9.9"}\n']
             self.assertEqual(g.proxy_exit("8.8.8.8",1080,0),"9.9.9.9")
-            client.assert_called_once_with(proxy="socks5h://8.8.8.8:1080", timeout=3.0,
+            transport.assert_called_once_with("socks5://8.8.8.8:1080", rdns=True, trust_env=False)
+            client.assert_called_once_with(transport=transport.return_value, timeout=3.0,
                                            trust_env=False,follow_redirects=False)
             self.assertEqual(stream.call_args.args,("GET","https://api.ipify.org?format=json"))
             client.return_value.close.assert_called_once()
@@ -160,13 +162,47 @@ class GeoNodeTests(TestCase):
                 self.assertIsNone(g.proxy_exit("8.8.8.8",1080,0))
             res.status_code = 302
             self.assertIsNone(g.proxy_exit("8.8.8.8",1080,0))
-            from socksio import ProtocolError
-            stream.side_effect = ProtocolError("Malformed reply")
+            from python_socks import ProxyError
+            stream.side_effect = ProxyError("Malformed reply")
             self.assertIsNone(g.proxy_exit("8.8.8.8",1080,0))
             g.switch(True)
             with self.assertRaises(OfflineModeError):
                 g.proxy_exit("8.8.8.8",1080,0)
             self.assertFalse(g.resources)
+
+    def test_slow_candidate_skipped_then_next_can_be_saved(self):
+        release = Event()
+        started = Event()
+        self.feed = listing(2)
+
+        def probe(host, port, epoch):
+            if host == "8.8.8.1":
+                started.set()
+                release.wait(5)
+            return host
+
+        self.probe.side_effect = probe
+        try:
+            with patch.object(geonode, "PROBE_SECONDS", .15):
+                result = self.tm.refresh_free()
+            self.assertTrue(started.is_set())
+            self.assertEqual(result, geonode.FreeResult(1,1,0,2))
+            self.assertEqual(set(self.tm._pins.values()), {"8.8.8.2"})
+        finally:
+            release.set()
+
+    def test_search_budget_preserves_vault_on_incomplete_recheck(self):
+        self.tm.refresh_free()
+        original = self.tm.path.read_bytes()
+        release = Event()
+        self.probe.side_effect = lambda *args: release.wait(5)
+        try:
+            with patch.object(geonode, "SEARCH_SECONDS", .2), self.assertRaisesRegex(UserError, "времени"):
+                self.tm.refresh_free(False)
+            self.assertEqual(original, self.tm.path.read_bytes())
+            self.assertEqual(len(self.tm.free_ids()),4)
+        finally:
+            release.set()
 
     def test_ui_requires_confirmation_before_network(self):
         tab = MagicMock(free_busy=False,unlocked=True)

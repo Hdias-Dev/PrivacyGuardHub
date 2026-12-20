@@ -57,7 +57,10 @@ class GuardTests(unittest.TestCase):
         g = NetworkGuard(Config(offline_mode=False))
         tm = TunnelManager(g)
         http = MagicMock()
-        with patch.dict(sys.modules,{"httpx":http,"httpx_socks":MagicMock()}):
+        socks = MagicMock()
+        with patch.dict(sys.modules,{"httpx":http,"httpx_socks":socks}):
             tm._profiles["x"] = parse_profile("socks5h://example.org:1080")
             g.get("https://example.org","default","x")
-            self.assertEqual(http.Client.call_args.kwargs["proxy"],"socks5h://example.org:1080")
+            transport = socks.SyncProxyTransport.from_url
+            transport.assert_called_once_with("socks5://example.org:1080", rdns=True, trust_env=False)
+            self.assertIs(http.Client.call_args.kwargs["transport"], transport.return_value)
