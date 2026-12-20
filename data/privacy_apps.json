@@ -1,0 +1,1477 @@
+[
+  {
+    "id": "tor",
+    "name": "Tor Browser",
+    "category": "browsers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Браузер с маршрутизацией через Tor и защитой отпечатка.",
+    "threat_model_tags": [
+      "onion",
+      "ip_hiding",
+      "anti_fingerprint"
+    ],
+    "caveats": "Личные входы раскрывают аккаунт. Не добавляйте внешний прокси через Hub.",
+    "official_url": "https://www.torproject.org/",
+    "allowed_domains": [
+      "www.torproject.org"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": [
+        "torbrowser-launcher"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%USERPROFILE%\\Desktop\\Tor Browser\\Browser\\firefox.exe"
+      ],
+      "linux": [
+        "~/tor-browser/Browser/start-tor-browser",
+        "/opt/tor-browser/Browser/start-tor-browser"
+      ]
+    },
+    "process_names": [],
+    "supports_gpg_verify": true,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "mullvad-browser",
+    "name": "Mullvad Browser",
+    "category": "browsers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Браузер с унифицированным отпечатком.",
+    "threat_model_tags": [
+      "anti_fingerprint"
+    ],
+    "caveats": "Без VPN или другого туннеля не скрывает IP.",
+    "official_url": "https://mullvad.net/",
+    "allowed_domains": [
+      "mullvad.net"
+    ],
+    "executables": {
+      "windows": [
+        "mullvadbrowser.exe"
+      ],
+      "linux": [
+        "mullvad-browser"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Mullvad Browser\\mullvadbrowser.exe",
+        "%LOCALAPPDATA%\\Mullvad Browser\\mullvadbrowser.exe",
+        "%LOCALAPPDATA%\\Programs\\Mullvad Browser\\mullvadbrowser.exe"
+      ],
+      "linux": [
+        "/usr/bin/mullvad-browser",
+        "/opt/mullvad-browser/mullvad-browser",
+        "~/.local/bin/mullvad-browser"
+      ]
+    },
+    "process_names": [
+      "mullvadbrowser.exe",
+      "mullvad-browser"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "librewolf",
+    "name": "LibreWolf",
+    "category": "browsers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Сборка Firefox с защитными настройками.",
+    "threat_model_tags": [
+      "anti_fingerprint"
+    ],
+    "caveats": "Жёсткие настройки могут нарушить вход на сайты.",
+    "official_url": "https://librewolf.net/",
+    "allowed_domains": [
+      "librewolf.net"
+    ],
+    "executables": {
+      "windows": [
+        "librewolf.exe"
+      ],
+      "linux": [
+        "librewolf"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\LibreWolf\\librewolf.exe",
+        "%LOCALAPPDATA%\\LibreWolf\\librewolf.exe",
+        "%LOCALAPPDATA%\\Programs\\LibreWolf\\librewolf.exe"
+      ],
+      "linux": [
+        "/usr/bin/librewolf",
+        "/opt/librewolf/librewolf",
+        "~/.local/bin/librewolf",
+        "flatpak:io.gitlab.librewolf-community"
+      ]
+    },
+    "process_names": [
+      "librewolf.exe",
+      "librewolf"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "brave",
+    "name": "Brave",
+    "category": "browsers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Браузер с блокировкой трекеров.",
+    "threat_model_tags": [
+      "anti_fingerprint"
+    ],
+    "caveats": "Защита от трекеров не скрывает IP.",
+    "official_url": "https://brave.com/",
+    "allowed_domains": [
+      "brave.com"
+    ],
+    "executables": {
+      "windows": [
+        "brave.exe"
+      ],
+      "linux": [
+        "brave-browser"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Brave\\brave.exe",
+        "%LOCALAPPDATA%\\Brave\\brave.exe",
+        "%LOCALAPPDATA%\\Programs\\Brave\\brave.exe",
+        "%PROGRAMFILES%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+      ],
+      "linux": [
+        "/usr/bin/brave-browser",
+        "/opt/brave/brave-browser",
+        "~/.local/bin/brave-browser",
+        "flatpak:com.brave.Browser"
+      ]
+    },
+    "process_names": [
+      "brave.exe",
+      "brave-browser"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "mullvad",
+    "name": "Mullvad VPN",
+    "category": "vpn_networks",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "VPN с номером аккаунта.",
+    "threat_model_tags": [
+      "ip_hiding",
+      "dns_privacy"
+    ],
+    "caveats": "Провайдер VPN видит исходный адрес. Проверьте DNS и IPv6.",
+    "official_url": "https://mullvad.net/",
+    "allowed_domains": [
+      "mullvad.net"
+    ],
+    "executables": {
+      "windows": [
+        "Mullvad VPN.exe"
+      ],
+      "linux": [
+        "mullvad-vpn"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Mullvad VPN\\Mullvad VPN.exe",
+        "%LOCALAPPDATA%\\Mullvad VPN\\Mullvad VPN.exe",
+        "%LOCALAPPDATA%\\Programs\\Mullvad VPN\\Mullvad VPN.exe"
+      ],
+      "linux": [
+        "/usr/bin/mullvad-vpn",
+        "/opt/mullvad/mullvad-vpn",
+        "~/.local/bin/mullvad-vpn"
+      ]
+    },
+    "process_names": [
+      "Mullvad VPN.exe",
+      "mullvad-vpn"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "protonvpn",
+    "name": "Proton VPN",
+    "category": "vpn_networks",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "VPN-клиент для защищённых сетевых подключений.",
+    "threat_model_tags": [
+      "ip_hiding"
+    ],
+    "caveats": "Проверьте исключения раздельного туннелирования.",
+    "official_url": "https://proton.me/",
+    "allowed_domains": [
+      "proton.me"
+    ],
+    "executables": {
+      "windows": [
+        "ProtonVPN.exe"
+      ],
+      "linux": [
+        "protonvpn-app"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Proton VPN\\ProtonVPN.exe",
+        "%LOCALAPPDATA%\\Proton VPN\\ProtonVPN.exe",
+        "%LOCALAPPDATA%\\Programs\\Proton VPN\\ProtonVPN.exe"
+      ],
+      "linux": [
+        "/usr/bin/protonvpn-app",
+        "/opt/protonvpn/protonvpn-app",
+        "~/.local/bin/protonvpn-app"
+      ]
+    },
+    "process_names": [
+      "ProtonVPN.exe",
+      "protonvpn-app"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "ivpn",
+    "name": "IVPN",
+    "category": "vpn_networks",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "VPN для смены точки выхода.",
+    "threat_model_tags": [
+      "ip_hiding"
+    ],
+    "caveats": "Аккаунты и отпечаток браузера остаются связуемыми.",
+    "official_url": "https://www.ivpn.net/",
+    "allowed_domains": [
+      "www.ivpn.net"
+    ],
+    "executables": {
+      "windows": [
+        "IVPN Client.exe"
+      ],
+      "linux": [
+        "ivpn-ui"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\IVPN\\IVPN Client.exe",
+        "%LOCALAPPDATA%\\IVPN\\IVPN Client.exe",
+        "%LOCALAPPDATA%\\Programs\\IVPN\\IVPN Client.exe"
+      ],
+      "linux": [
+        "/usr/bin/ivpn-ui",
+        "/opt/ivpn/ivpn-ui",
+        "~/.local/bin/ivpn-ui"
+      ]
+    },
+    "process_names": [
+      "IVPN Client.exe",
+      "ivpn-ui"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "i2p",
+    "name": "I2P",
+    "category": "vpn_networks",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Распределённая сеть для внутренних сервисов.",
+    "threat_model_tags": [
+      "ip_hiding"
+    ],
+    "caveats": "Доступ в обычную сеть зависит от выходных шлюзов.",
+    "official_url": "https://geti2p.net/",
+    "allowed_domains": [
+      "geti2p.net"
+    ],
+    "executables": {
+      "windows": [
+        "i2p.exe"
+      ],
+      "linux": [
+        "i2prouter"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\I2P\\i2p.exe",
+        "%LOCALAPPDATA%\\I2P\\i2p.exe",
+        "%LOCALAPPDATA%\\Programs\\I2P\\i2p.exe"
+      ],
+      "linux": [
+        "/usr/bin/i2prouter",
+        "/opt/i2p/i2prouter",
+        "~/.local/bin/i2prouter"
+      ]
+    },
+    "process_names": [
+      "i2p.exe",
+      "i2prouter"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "advanced"
+  },
+  {
+    "id": "orbot",
+    "name": "Orbot",
+    "category": "vpn_networks",
+    "kind": "mobile_ref",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "summary": "Мобильная маршрутизация через Tor.",
+    "threat_model_tags": [
+      "ip_hiding",
+      "onion"
+    ],
+    "caveats": "Проверьте, какие приложения используют туннель.",
+    "official_url": "https://orbot.app/",
+    "allowed_domains": [
+      "orbot.app"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "signal",
+    "name": "Signal",
+    "category": "messengers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Мессенджер со сквозным шифрованием.",
+    "threat_model_tags": [
+      "e2ee"
+    ],
+    "caveats": "Для регистрации нужен номер. Ограничьте его видимость и включите Relay Calls.",
+    "official_url": "https://signal.org/",
+    "allowed_domains": [
+      "signal.org"
+    ],
+    "executables": {
+      "windows": [
+        "Signal.exe"
+      ],
+      "linux": [
+        "signal-desktop"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Signal\\Signal.exe",
+        "%LOCALAPPDATA%\\Signal\\Signal.exe",
+        "%LOCALAPPDATA%\\Programs\\Signal\\Signal.exe"
+      ],
+      "linux": [
+        "/usr/bin/signal-desktop",
+        "/opt/signal/signal-desktop",
+        "~/.local/bin/signal-desktop",
+        "flatpak:org.signal.Signal"
+      ]
+    },
+    "process_names": [
+      "Signal.exe",
+      "signal-desktop"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "simplex",
+    "name": "SimpleX Chat",
+    "category": "messengers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Чат без глобальных ID пользователей и обязательного номера.",
+    "threat_model_tags": [
+      "e2ee",
+      "no_phone_id"
+    ],
+    "caveats": "Сохраните резервную копию локальной базы.",
+    "official_url": "https://simplex.chat/",
+    "allowed_domains": [
+      "simplex.chat"
+    ],
+    "executables": {
+      "windows": [
+        "simplex-desktop.exe"
+      ],
+      "linux": [
+        "simplex-desktop"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\SimpleX Chat\\simplex-desktop.exe",
+        "%LOCALAPPDATA%\\SimpleX Chat\\simplex-desktop.exe",
+        "%LOCALAPPDATA%\\Programs\\SimpleX Chat\\simplex-desktop.exe"
+      ],
+      "linux": [
+        "/usr/bin/simplex-desktop",
+        "/opt/simplex/simplex-desktop",
+        "~/.local/bin/simplex-desktop"
+      ]
+    },
+    "process_names": [
+      "simplex-desktop.exe",
+      "simplex-desktop"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "session",
+    "name": "Session",
+    "category": "messengers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Обмен сообщениями без номера телефона.",
+    "threat_model_tags": [
+      "e2ee",
+      "no_phone_id"
+    ],
+    "caveats": "В исходной схеме Session нет PFS. Проверяйте версию протокола. В прямых бета-звонках собеседник может узнать IP.",
+    "official_url": "https://getsession.org/",
+    "allowed_domains": [
+      "getsession.org"
+    ],
+    "executables": {
+      "windows": [
+        "Session.exe"
+      ],
+      "linux": [
+        "session-desktop"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Session\\Session.exe",
+        "%LOCALAPPDATA%\\Session\\Session.exe",
+        "%LOCALAPPDATA%\\Programs\\Session\\Session.exe"
+      ],
+      "linux": [
+        "/usr/bin/session-desktop",
+        "/opt/session/session-desktop",
+        "~/.local/bin/session-desktop"
+      ]
+    },
+    "process_names": [
+      "Session.exe",
+      "session-desktop"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "briar",
+    "name": "Briar",
+    "category": "messengers",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Децентрализованный чат с локальной историей.",
+    "threat_model_tags": [
+      "e2ee",
+      "onion",
+      "offline"
+    ],
+    "caveats": "Проект в maintenance mode. При потере устройства можно потерять историю.",
+    "official_url": "https://briarproject.org/",
+    "allowed_domains": [
+      "briarproject.org"
+    ],
+    "executables": {
+      "windows": [
+        "Briar.exe"
+      ],
+      "linux": [
+        "briar-desktop"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Briar\\Briar.exe",
+        "%LOCALAPPDATA%\\Briar\\Briar.exe",
+        "%LOCALAPPDATA%\\Programs\\Briar\\Briar.exe"
+      ],
+      "linux": [
+        "/usr/bin/briar-desktop",
+        "/opt/briar/briar-desktop",
+        "~/.local/bin/briar-desktop"
+      ]
+    },
+    "process_names": [
+      "Briar.exe",
+      "briar-desktop"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "intermediate"
+  },
+  {
+    "id": "onionshare",
+    "name": "OnionShare",
+    "category": "file_sharing",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Передача файлов через onion-сервис.",
+    "threat_model_tags": [
+      "onion"
+    ],
+    "caveats": "Защищайте адрес и код доступа. Получатель может сохранить копию.",
+    "official_url": "https://onionshare.org/",
+    "allowed_domains": [
+      "onionshare.org"
+    ],
+    "executables": {
+      "windows": [
+        "onionshare.exe"
+      ],
+      "linux": [
+        "onionshare"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\OnionShare\\onionshare.exe",
+        "%LOCALAPPDATA%\\OnionShare\\onionshare.exe",
+        "%LOCALAPPDATA%\\Programs\\OnionShare\\onionshare.exe"
+      ],
+      "linux": [
+        "/usr/bin/onionshare",
+        "/opt/onionshare/onionshare",
+        "~/.local/bin/onionshare",
+        "flatpak:org.onionshare.OnionShare"
+      ]
+    },
+    "process_names": [
+      "onionshare.exe",
+      "onionshare"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "keepassxc",
+    "name": "KeePassXC",
+    "category": "passwords",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Локальная зашифрованная база паролей.",
+    "threat_model_tags": [
+      "offline"
+    ],
+    "caveats": "Сохраняйте резервную копию базы и ключевого файла.",
+    "official_url": "https://keepassxc.org/",
+    "allowed_domains": [
+      "keepassxc.org"
+    ],
+    "executables": {
+      "windows": [
+        "KeePassXC.exe"
+      ],
+      "linux": [
+        "keepassxc"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\KeePassXC\\KeePassXC.exe",
+        "%LOCALAPPDATA%\\KeePassXC\\KeePassXC.exe",
+        "%LOCALAPPDATA%\\Programs\\KeePassXC\\KeePassXC.exe"
+      ],
+      "linux": [
+        "/usr/bin/keepassxc",
+        "/opt/keepassxc/keepassxc",
+        "~/.local/bin/keepassxc",
+        "flatpak:org.keepassxc.KeePassXC"
+      ]
+    },
+    "process_names": [
+      "KeePassXC.exe",
+      "keepassxc"
+    ],
+    "supports_gpg_verify": true,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "bitwarden",
+    "name": "Bitwarden",
+    "category": "passwords",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Менеджер паролей с синхронизацией.",
+    "threat_model_tags": [
+      "e2ee"
+    ],
+    "caveats": "Настройте 2FA и сохраните коды восстановления.",
+    "official_url": "https://bitwarden.com/",
+    "allowed_domains": [
+      "bitwarden.com"
+    ],
+    "executables": {
+      "windows": [
+        "Bitwarden.exe"
+      ],
+      "linux": [
+        "bitwarden"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Bitwarden\\Bitwarden.exe",
+        "%LOCALAPPDATA%\\Bitwarden\\Bitwarden.exe",
+        "%LOCALAPPDATA%\\Programs\\Bitwarden\\Bitwarden.exe"
+      ],
+      "linux": [
+        "/usr/bin/bitwarden",
+        "/opt/bitwarden/bitwarden",
+        "~/.local/bin/bitwarden",
+        "flatpak:com.bitwarden.desktop"
+      ]
+    },
+    "process_names": [
+      "Bitwarden.exe",
+      "bitwarden"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "protonpass",
+    "name": "Proton Pass",
+    "category": "passwords",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Хранилище паролей и алиасов.",
+    "threat_model_tags": [
+      "e2ee"
+    ],
+    "caveats": "Защитите основной аккаунт независимым вторым фактором.",
+    "official_url": "https://proton.me/pass",
+    "allowed_domains": [
+      "proton.me"
+    ],
+    "executables": {
+      "windows": [
+        "Proton Pass.exe"
+      ],
+      "linux": [
+        "proton-pass"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Proton Pass\\Proton Pass.exe",
+        "%LOCALAPPDATA%\\Proton Pass\\Proton Pass.exe",
+        "%LOCALAPPDATA%\\Programs\\Proton Pass\\Proton Pass.exe"
+      ],
+      "linux": [
+        "/usr/bin/proton-pass",
+        "/opt/protonpass/proton-pass",
+        "~/.local/bin/proton-pass"
+      ]
+    },
+    "process_names": [
+      "Proton Pass.exe",
+      "proton-pass"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "veracrypt",
+    "name": "VeraCrypt",
+    "category": "encryption",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Шифрование томов и контейнеров.",
+    "threat_model_tags": [
+      "full_disk",
+      "offline"
+    ],
+    "caveats": "Открытый том доступен программам с правами пользователя.",
+    "official_url": "https://www.veracrypt.fr/",
+    "allowed_domains": [
+      "www.veracrypt.fr"
+    ],
+    "executables": {
+      "windows": [
+        "VeraCrypt.exe"
+      ],
+      "linux": [
+        "veracrypt"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\VeraCrypt\\VeraCrypt.exe",
+        "%LOCALAPPDATA%\\VeraCrypt\\VeraCrypt.exe",
+        "%LOCALAPPDATA%\\Programs\\VeraCrypt\\VeraCrypt.exe"
+      ],
+      "linux": [
+        "/usr/bin/veracrypt",
+        "/opt/veracrypt/veracrypt",
+        "~/.local/bin/veracrypt"
+      ]
+    },
+    "process_names": [
+      "VeraCrypt.exe",
+      "veracrypt"
+    ],
+    "supports_gpg_verify": true,
+    "recommended_for": "intermediate"
+  },
+  {
+    "id": "cryptomator",
+    "name": "Cryptomator",
+    "category": "encryption",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Шифрование файлов перед синхронизацией.",
+    "threat_model_tags": [
+      "offline"
+    ],
+    "caveats": "Объём и время изменений могут оставаться видимыми.",
+    "official_url": "https://cryptomator.org/",
+    "allowed_domains": [
+      "cryptomator.org"
+    ],
+    "executables": {
+      "windows": [
+        "Cryptomator.exe"
+      ],
+      "linux": [
+        "cryptomator"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Cryptomator\\Cryptomator.exe",
+        "%LOCALAPPDATA%\\Cryptomator\\Cryptomator.exe",
+        "%LOCALAPPDATA%\\Programs\\Cryptomator\\Cryptomator.exe"
+      ],
+      "linux": [
+        "/usr/bin/cryptomator",
+        "/opt/cryptomator/cryptomator",
+        "~/.local/bin/cryptomator",
+        "flatpak:org.cryptomator.Cryptomator"
+      ]
+    },
+    "process_names": [
+      "Cryptomator.exe",
+      "cryptomator"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "gnupg",
+    "name": "Gpg4win / GnuPG",
+    "category": "encryption",
+    "kind": "cli_tool",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Проверка подписей и шифрование OpenPGP.",
+    "threat_model_tags": [
+      "offline"
+    ],
+    "caveats": "Сверяйте отпечаток ключа издателя отдельно. Ссылка ведёт на сборку Windows.",
+    "official_url": "https://www.gpg4win.org/",
+    "allowed_domains": [
+      "www.gpg4win.org"
+    ],
+    "executables": {
+      "windows": [
+        "gpg.exe"
+      ],
+      "linux": [
+        "gpg"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Gpg4win / GnuPG\\gpg.exe",
+        "%LOCALAPPDATA%\\Gpg4win / GnuPG\\gpg.exe",
+        "%LOCALAPPDATA%\\Programs\\Gpg4win / GnuPG\\gpg.exe"
+      ],
+      "linux": [
+        "/usr/bin/gpg",
+        "/opt/gnupg/gpg",
+        "~/.local/bin/gpg"
+      ]
+    },
+    "process_names": [
+      "gpg.exe",
+      "gpg"
+    ],
+    "supports_gpg_verify": true,
+    "recommended_for": "intermediate"
+  },
+  {
+    "id": "age",
+    "name": "age / rage",
+    "category": "encryption",
+    "kind": "cli_tool",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Шифрование файлов для получателей.",
+    "threat_model_tags": [
+      "offline"
+    ],
+    "caveats": "Не скрывает имя внешнего файла. Ссылка ведёт на age.",
+    "official_url": "https://github.com/FiloSottile/age",
+    "allowed_domains": [
+      "github.com"
+    ],
+    "executables": {
+      "windows": [
+        "age.exe"
+      ],
+      "linux": [
+        "age"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\age / rage\\age.exe",
+        "%LOCALAPPDATA%\\age / rage\\age.exe",
+        "%LOCALAPPDATA%\\Programs\\age / rage\\age.exe"
+      ],
+      "linux": [
+        "/usr/bin/age",
+        "/opt/age/age",
+        "~/.local/bin/age"
+      ]
+    },
+    "process_names": [
+      "age.exe",
+      "age"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "intermediate"
+  },
+  {
+    "id": "exiftool",
+    "name": "ExifTool",
+    "category": "metadata",
+    "kind": "cli_tool",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Анализ метаданных множества форматов.",
+    "threat_model_tags": [
+      "metadata_clean",
+      "offline"
+    ],
+    "caveats": "Изменения PDF могут быть обратимыми. Проверьте итоговый файл.",
+    "official_url": "https://exiftool.org/",
+    "allowed_domains": [
+      "exiftool.org"
+    ],
+    "executables": {
+      "windows": [
+        "exiftool.exe"
+      ],
+      "linux": [
+        "exiftool"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\ExifTool\\exiftool.exe",
+        "%LOCALAPPDATA%\\ExifTool\\exiftool.exe",
+        "%LOCALAPPDATA%\\Programs\\ExifTool\\exiftool.exe"
+      ],
+      "linux": [
+        "/usr/bin/exiftool",
+        "/opt/exiftool/exiftool",
+        "~/.local/bin/exiftool"
+      ]
+    },
+    "process_names": [
+      "exiftool.exe",
+      "exiftool"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "mat2",
+    "name": "MAT2",
+    "category": "metadata",
+    "kind": "cli_tool",
+    "platforms": [
+      "linux"
+    ],
+    "summary": "Очистка метаданных поддерживаемых форматов.",
+    "threat_model_tags": [
+      "metadata_clean",
+      "offline"
+    ],
+    "caveats": "Проверяйте актуальность пакета и качество результата.",
+    "official_url": "https://github.com/jvoisin/mat2",
+    "allowed_domains": [
+      "github.com"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": [
+        "mat2"
+      ]
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": [
+        "/usr/bin/mat2",
+        "/opt/mat2/mat2",
+        "~/.local/bin/mat2"
+      ]
+    },
+    "process_names": [
+      "mat2"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "exifcleaner",
+    "name": "ExifCleaner",
+    "category": "metadata",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Графический инструмент удаления метаданных.",
+    "threat_model_tags": [
+      "metadata_clean"
+    ],
+    "caveats": "Обратимые обновления PDF не удаляют старые метаданные необратимо.",
+    "official_url": "https://github.com/szTheory/exifcleaner",
+    "allowed_domains": [
+      "github.com"
+    ],
+    "executables": {
+      "windows": [
+        "ExifCleaner.exe"
+      ],
+      "linux": [
+        "exifcleaner"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\ExifCleaner\\ExifCleaner.exe",
+        "%LOCALAPPDATA%\\ExifCleaner\\ExifCleaner.exe",
+        "%LOCALAPPDATA%\\Programs\\ExifCleaner\\ExifCleaner.exe"
+      ],
+      "linux": [
+        "/usr/bin/exifcleaner",
+        "/opt/exifcleaner/exifcleaner",
+        "~/.local/bin/exifcleaner"
+      ]
+    },
+    "process_names": [
+      "ExifCleaner.exe",
+      "exifcleaner"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "dnscrypt",
+    "name": "DNSCrypt-Proxy",
+    "category": "dns_firewall",
+    "kind": "cli_tool",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Локальный прокси шифрованного DNS.",
+    "threat_model_tags": [
+      "dns_privacy"
+    ],
+    "caveats": "Выбранный резолвер видит запросы. Проверьте обход прокси приложениями.",
+    "official_url": "https://github.com/DNSCrypt/dnscrypt-proxy",
+    "allowed_domains": [
+      "github.com"
+    ],
+    "executables": {
+      "windows": [
+        "dnscrypt-proxy.exe"
+      ],
+      "linux": [
+        "dnscrypt-proxy"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\DNSCrypt-Proxy\\dnscrypt-proxy.exe",
+        "%LOCALAPPDATA%\\DNSCrypt-Proxy\\dnscrypt-proxy.exe",
+        "%LOCALAPPDATA%\\Programs\\DNSCrypt-Proxy\\dnscrypt-proxy.exe"
+      ],
+      "linux": [
+        "/usr/bin/dnscrypt-proxy",
+        "/opt/dnscrypt/dnscrypt-proxy",
+        "~/.local/bin/dnscrypt-proxy"
+      ]
+    },
+    "process_names": [
+      "dnscrypt-proxy.exe",
+      "dnscrypt-proxy"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "advanced"
+  },
+  {
+    "id": "nextdns",
+    "name": "NextDNS",
+    "category": "dns_firewall",
+    "kind": "web_service",
+    "platforms": [
+      "web"
+    ],
+    "summary": "Сервис фильтрации DNS.",
+    "threat_model_tags": [
+      "dns_privacy"
+    ],
+    "caveats": "В профиле аккаунта журналирование включено по умолчанию. Проверьте настройки хранения.",
+    "official_url": "https://nextdns.io/",
+    "allowed_domains": [
+      "nextdns.io"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "portmaster",
+    "name": "Safing Portmaster",
+    "category": "dns_firewall",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Контроль исходящих соединений программ.",
+    "threat_model_tags": [
+      "outbound_firewall"
+    ],
+    "caveats": "Может конфликтовать с другими фильтрами и VPN.",
+    "official_url": "https://safing.io/",
+    "allowed_domains": [
+      "safing.io"
+    ],
+    "executables": {
+      "windows": [
+        "portmaster-start.exe"
+      ],
+      "linux": [
+        "portmaster-start"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Safing Portmaster\\portmaster-start.exe",
+        "%LOCALAPPDATA%\\Safing Portmaster\\portmaster-start.exe",
+        "%LOCALAPPDATA%\\Programs\\Safing Portmaster\\portmaster-start.exe"
+      ],
+      "linux": [
+        "/usr/bin/portmaster-start",
+        "/opt/portmaster/portmaster-start",
+        "~/.local/bin/portmaster-start"
+      ]
+    },
+    "process_names": [
+      "portmaster-start.exe",
+      "portmaster-start"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "intermediate"
+  },
+  {
+    "id": "simplewall",
+    "name": "simplewall",
+    "category": "dns_firewall",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows"
+    ],
+    "summary": "Фильтрация соединений Windows.",
+    "threat_model_tags": [
+      "outbound_firewall"
+    ],
+    "caveats": "Перед установкой проверьте актуальность поддержки и совместимость.",
+    "official_url": "https://github.com/henrypp/simplewall",
+    "allowed_domains": [
+      "github.com"
+    ],
+    "executables": {
+      "windows": [
+        "simplewall.exe"
+      ],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\simplewall\\simplewall.exe",
+        "%LOCALAPPDATA%\\simplewall\\simplewall.exe",
+        "%LOCALAPPDATA%\\Programs\\simplewall\\simplewall.exe"
+      ],
+      "linux": []
+    },
+    "process_names": [
+      "simplewall.exe"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "intermediate"
+  },
+  {
+    "id": "protonmail",
+    "name": "Proton Mail",
+    "category": "email_aliases",
+    "kind": "web_service",
+    "platforms": [
+      "web"
+    ],
+    "summary": "Почта с поддержкой сквозного шифрования.",
+    "threat_model_tags": [
+      "e2ee"
+    ],
+    "caveats": "Для внешних адресатов требуются дополнительные настройки.",
+    "official_url": "https://proton.me/",
+    "allowed_domains": [
+      "proton.me"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "tuta",
+    "name": "Tuta",
+    "category": "email_aliases",
+    "kind": "web_service",
+    "platforms": [
+      "web"
+    ],
+    "summary": "Защищённая почта и календарь.",
+    "threat_model_tags": [
+      "e2ee"
+    ],
+    "caveats": "При переписке с внешним получателем согласуйте способ защиты.",
+    "official_url": "https://tuta.com/",
+    "allowed_domains": [
+      "tuta.com"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "simplelogin",
+    "name": "SimpleLogin",
+    "category": "email_aliases",
+    "kind": "web_service",
+    "platforms": [
+      "web"
+    ],
+    "summary": "Отдельные почтовые адреса для сервисов.",
+    "threat_model_tags": [
+      "email_alias"
+    ],
+    "caveats": "Оператор пересылки знает конечный почтовый адрес.",
+    "official_url": "https://simplelogin.io/",
+    "allowed_domains": [
+      "simplelogin.io"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "addy",
+    "name": "addy.io",
+    "category": "email_aliases",
+    "kind": "web_service",
+    "platforms": [
+      "web"
+    ],
+    "summary": "Создание отключаемых почтовых алиасов.",
+    "threat_model_tags": [
+      "email_alias"
+    ],
+    "caveats": "Проверяйте обратный адрес перед ответом.",
+    "official_url": "https://addy.io/",
+    "allowed_domains": [
+      "addy.io"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "thunderbird",
+    "name": "Thunderbird",
+    "category": "email_aliases",
+    "kind": "desktop_app",
+    "platforms": [
+      "windows",
+      "linux"
+    ],
+    "summary": "Почтовый клиент с поддержкой OpenPGP.",
+    "threat_model_tags": [
+      "e2ee"
+    ],
+    "caveats": "Защищайте локальный профиль и проверяйте ключи адресатов.",
+    "official_url": "https://www.thunderbird.net/",
+    "allowed_domains": [
+      "www.thunderbird.net"
+    ],
+    "executables": {
+      "windows": [
+        "thunderbird.exe"
+      ],
+      "linux": [
+        "thunderbird"
+      ]
+    },
+    "common_paths": {
+      "windows": [
+        "%PROGRAMFILES%\\Thunderbird\\thunderbird.exe",
+        "%LOCALAPPDATA%\\Thunderbird\\thunderbird.exe",
+        "%LOCALAPPDATA%\\Programs\\Thunderbird\\thunderbird.exe"
+      ],
+      "linux": [
+        "/usr/bin/thunderbird",
+        "/opt/thunderbird/thunderbird",
+        "~/.local/bin/thunderbird",
+        "flatpak:org.mozilla.Thunderbird"
+      ]
+    },
+    "process_names": [
+      "thunderbird.exe",
+      "thunderbird"
+    ],
+    "supports_gpg_verify": false,
+    "recommended_for": "beginner"
+  },
+  {
+    "id": "tails",
+    "name": "Tails",
+    "category": "isolated_os",
+    "kind": "os_image",
+    "platforms": [
+      "x86_64"
+    ],
+    "summary": "Загружаемая с USB система с Tor.",
+    "threat_model_tags": [
+      "onion",
+      "ip_hiding"
+    ],
+    "caveats": "Учитывайте риски постоянного хранилища и доверие к оборудованию.",
+    "official_url": "https://tails.net/",
+    "allowed_domains": [
+      "tails.net"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": true,
+    "recommended_for": "advanced"
+  },
+  {
+    "id": "whonix",
+    "name": "Whonix",
+    "category": "isolated_os",
+    "kind": "os_image",
+    "platforms": [
+      "x86_64"
+    ],
+    "summary": "Разделяет шлюз Tor и рабочую среду.",
+    "threat_model_tags": [
+      "onion",
+      "ip_hiding"
+    ],
+    "caveats": "Безопасность зависит от хоста и гипервизора.",
+    "official_url": "https://www.whonix.org/",
+    "allowed_domains": [
+      "www.whonix.org"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": true,
+    "recommended_for": "advanced"
+  },
+  {
+    "id": "qubes",
+    "name": "Qubes OS",
+    "category": "isolated_os",
+    "kind": "os_image",
+    "platforms": [
+      "x86_64"
+    ],
+    "summary": "Изоляция задач в разных доменах.",
+    "threat_model_tags": [
+      "full_disk"
+    ],
+    "caveats": "Проверьте совместимость оборудования. Изоляция сама по себе не скрывает IP.",
+    "official_url": "https://www.qubes-os.org/",
+    "allowed_domains": [
+      "www.qubes-os.org"
+    ],
+    "executables": {
+      "windows": [],
+      "linux": []
+    },
+    "common_paths": {
+      "windows": [],
+      "linux": []
+    },
+    "process_names": [],
+    "supports_gpg_verify": true,
+    "recommended_for": "advanced"
+  }
+]

@@ -81,7 +81,7 @@ sudo dnf install -y git python3 python3-tkinter
 
 1. Clone the repository and enter the project directory:
    ```bash
-   git clone [https://github.com/Hdias-Dev/PrivacyGuardHub.git](https://github.com/Hdias-Dev/PrivacyGuardHub.git)
+   git clone https://github.com/Hdias-Dev/PrivacyGuardHub.git
    cd PrivacyGuardHub
    ```
 
@@ -156,7 +156,7 @@ winget install -e --id Python.Python.3.13
 
 1. Clone the repository and enter the project directory:
    ```powershell
-   git clone [https://github.com/Hdias-Dev/PrivacyGuardHub.git](https://github.com/Hdias-Dev/PrivacyGuardHub.git)
+   git clone https://github.com/Hdias-Dev/PrivacyGuardHub.git
    cd PrivacyGuardHub
    ```
 

@@ -1,0 +1,10 @@
+customtkinter>=6.0.0,<7
+psutil>=6.1.1,<9
+httpx[socks]>=0.28.1,<0.29
+httpx-socks>=0.11.0,<0.12
+python-socks>=2.7.1,<3
+PySocks>=1.7.1,<2
+dnspython>=2.7,<3
+certifi>=2025.1.31
+cryptography>=46,<52
+Pillow>=11.3,<14

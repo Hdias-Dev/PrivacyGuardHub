@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<linearGradient id="bg" x2="0.35" y2="1"><stop stop-color="#183854"/><stop offset="1" stop-color="#061326"/></linearGradient>
+<linearGradient id="a" x2="0.18" y2="1"><stop stop-color="#A3F7FF"/><stop offset=".42" stop-color="#2AD1F5"/><stop offset="1" stop-color="#2372BD"/></linearGradient>
+<g id="wing">
+<path d="M116 112L69 76 16 53 24 76 65 96 29 85 39 104 73 115 45 113 59 131 86 136 67 139 83 152 108 150 98 157 118 174Z" fill="url(#a)"/>
+<path d="M16 53L69 76 116 112 102 121 63 87Z" fill="#8CF6FF"/>
+<path d="M65 96L102 121 116 150 88 122Z" fill="#17619B"/>
+</g></defs>
+<rect x="5" y="5" width="246" height="246" rx="60" fill="url(#bg)" stroke="#276083" stroke-width="4"/>
+<use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(256 0) scale(-1 1)"/>
+<path d="M128 133 L153 207 135 201 128 218 120 201 102 207Z" fill="#1C82BD"/>
+<path d="M102 112 L128 94 154 112 143 163 128 192 113 163Z" fill="#21D9ED"/>
+<path d="M102 112 L128 94 128 192 113 163Z" fill="#1D9ADB"/>
+<path d="M106 119 L114 85 129 77 147 82 153 94 139 98 126 133 119 121 113 132Z" fill="#E4FAFF"/>
+<path d="M137 94 L154 91 161 100 151 110 153 101 135 104Z" fill="#57E3E4"/>
+<path d="M126 86L144 89 137 95Z" fill="#072A41"/>
+</svg>
