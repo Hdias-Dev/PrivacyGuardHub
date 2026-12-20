@@ -4,7 +4,9 @@ from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from gui.app import App
-from core.task_runner import Token
+from concurrent.futures import CancelledError
+from core.task_runner import Token, UserError
+from core.free_proxy import FreeProxy, Health, INTERVAL_MS, MAX_DELAY
 from tkinter import filedialog
 from urllib.parse import quote
 import customtkinter as c
@@ -13,7 +15,7 @@ from gui.task_status import INFO_READY
 from gui.widgets import row,entry,menu,button,label,confirm
 from gui.theme import SOFT,ACCENT
 from core.config import ACTIONS
-from core.geonode import FreeResult, LIMIT, SessionSummary
+from core.geonode import FreeResult, LIMIT, SessionSummary, VERIFY_SECONDS, SEARCH_SECONDS
 from core.paths import executable
 
 
@@ -38,6 +40,10 @@ class Tunnels(SmoothFrame):
         button(bar,"Открыть / создать",self.unlock,True)
         button(bar,"Заблокировать сейчас",self.lock)
         self.free_busy = False
+        self.session = FreeProxy(self.tm)
+        self.watch_timer = ""
+        self.watch_job = ""
+        self.watch_warning = False
         self.free_status = label(self,"Бесплатные IP · GeoNode",16)
         label(self,"Публичные прокси могут записывать соединения и раскрывать ваш IP. "
               "Используйте их только для несекретных проверок.",13,SOFT,wraplength=770)
@@ -48,6 +54,7 @@ class Tunnels(SmoothFrame):
         self.free_choice = menu(bar,["Нет проверенных IP"],width=240)
         self.free_toggle = button(bar,"Подключить для Hub",self.toggle_proxy,True)
         self.free_note = label(self,"",13,SOFT,wraplength=770)
+        self.health_label = label(self,"",13,ACCENT,wraplength=770)
         label(self,"API аккаунта GeoNode",16)
         label(self,"Для бесплатных IP аккаунт не нужен. Для просмотра сеансов введите данные прокси из кабинета "
               "GeoNode. Hub отправит их один раз на app-api.geonode.com по HTTPS и не сохранит.",13,SOFT,wraplength=770)
@@ -121,6 +128,8 @@ class Tunnels(SmoothFrame):
             self.api_job = ""
             self.api_check.configure(state="normal")
         self.api_info.configure(text="Данные аккаунта очищены")
+        self.stop_watch()
+        self.session = FreeProxy(self.tm)
         self.app.run("Блокировка",lambda t:self.tm.lock(),lambda _:self.refresh())
 
     def check_account(self) -> None:
@@ -171,38 +180,132 @@ class Tunnels(SmoothFrame):
         if not self.unlocked:
             self.app.toast.notify("Сначала откройте или создайте хранилище",True)
             return
-        action = ("Получить из GeoNode до четырёх разных выходов SOCKS5h?"
-                  if replenish else "Перепроверить все сохранённые IP GeoNode?")
-        if not confirm(action+"\n\nВладелец прокси видит IP подключения, адреса сайтов и незашифрованные данные. "
-                       "Не используйте бесплатные IP для почты, платежей и входа в аккаунты.\n\n"
-                       "Hub проверит IPv4 через ipify по основному маршруту и через каждый прокси. "
-                       "Проверка не гарантирует анонимность. Недоступные или сменившие выход профили GeoNode "
-                       "будут удалены после повторной проверки. Изменение хранилища завершит сеанс браузера. "
-                       "Назначенные маршруты не переключатся на Direct."):
+        action = ("Подключить первый рабочий IP для всего Hub? Через каждые 5 с Hub проверяет IPv4 "
+                  "по HTTPS через ipify. При задержке от 2 с, сбое или смене выхода Hub автоматически "
+                  "выберет другой проверенный IP и уведомит вас. Переключение завершит текущие запросы "
+                  "и изолированный сеанс. Системные настройки не меняются."
+                  if replenish else "Перепроверить сохранённые IP GeoNode? После двух неудачных проверок "
+                  "профиль удаляется. Изменение хранилища завершает изолированный сеанс.")
+        if not confirm(action+"\n\nПроверка использует основной маршрут и публичные прокси. "
+                       "Владельцы прокси видят IP подключения и могут вести журнал. "
+                       "Не вводите пароли и платёжные данные. Автоперехода на Direct нет."):
             return
-        previous = set(self.free_keys)
+        epoch = self.app.guard.epoch
         self.free_busy = True
         self.free_toggle.configure(state="disabled")
         self.free_add.configure(state="disabled")
         self.free_clean.configure(state="disabled")
-        self.free_note.configure(text="Проверяем доступность. Для остановки нажмите «Отмена».")
+        self.free_note.configure(text=f"Проверяем прокси до {SEARCH_SECONDS:g} с. Для остановки нажмите «Отмена».")
 
-        def finish(result: FreeResult | None = None) -> None:
+        def finish(result: FreeResult | Health | None = None) -> None:
             self.free_busy = False
             self.refresh()
-            if result:
+            if isinstance(result, Health):
+                self.show_health(result, initial=True)
+            elif result:
                 text = (f"Доступно {result.total} из {LIMIT} · добавлено {result.added} · "
                         f"удалено {result.removed} · запросов через прокси {result.checked}")
                 self.app.toast.notify(text,not result.total)
-                if replenish and result.total and not self.app.guard.offline:
-                    choices = self.free_options
-                    selected = next((name for name,key in choices.items() if key not in previous),
-                                    next(iter(choices),""))
-                    if selected:
-                        self.free_choice.set(selected)
-                        self.toggle_proxy()
-        self.app.run("Проверка GeoNode",lambda t:self.tm.refresh_free(replenish),finish,failed=finish,
-                     completion=INFO_READY if replenish else "")
+
+        if replenish:
+            session = self.session = FreeProxy(self.tm)
+            self.app.run("Подключение GeoNode",lambda t:session.connect(epoch),finish,
+                         failed=finish,completion="Прокси подключён")
+        else:
+            self.app.run("Проверка GeoNode",lambda t:self.tm.refresh_free(False),finish,failed=finish)
+
+    def stop_watch(self) -> None:
+        """Отменить таймер и текущую проверку. Старый callback не меняет интерфейс."""
+        if self.watch_timer:
+            self.after_cancel(self.watch_timer)
+            self.watch_timer = ""
+        if self.watch_job:
+            self.app.runner.cancel(self.watch_job)
+            self.watch_job = ""
+        self.watch_warning = False
+        self.health_label.configure(text="")
+
+    def sync_watch(self) -> None:
+        """Запускать таймер только для активного сеанса в Online."""
+        guard = self.app.guard
+        if not guard.hub_proxy or not self.unlocked or guard.offline or self.free_busy:
+            self.stop_watch()
+        elif not self.watch_timer:
+            self.watch_timer = self.after(INTERVAL_MS, self.watch_tick)
+            self.health_label.configure(text="Контроль IP включён · ожидание проверки…")
+            if not self.session.reload_at and not self.watch_job:
+                self.prepare_reserves()
+
+    def prepare_reserves(self) -> None:
+        """Заранее получить варианты замены при ручном выборе или разблокировке."""
+        session, epoch = self.session, self.app.guard.epoch
+
+        def load(token: Token) -> None:
+            try:
+                session.prepare(epoch)
+            except (UserError, CancelledError):
+                return
+
+        def finish(_: None = None) -> None:
+            if self.watch_job == job:
+                self.watch_job = ""
+
+        job = self.app.run("Резерв GeoNode", load, finish, quiet=True, failed=finish)
+        self.watch_job = job
+
+    def watch_tick(self) -> None:
+        """Запустить не более одной проверки за такт без индикатора загрузок."""
+        self.watch_timer = ""
+        guard = self.app.guard
+        if self.app.closing or guard.offline or not guard.hub_proxy or not self.unlocked or self.free_busy:
+            self.stop_watch()
+            return
+        self.watch_timer = self.after(INTERVAL_MS, self.watch_tick)
+        if self.watch_job:
+            return
+        session, epoch = self.session, guard.epoch
+
+        def probe(token: Token) -> Health | None:
+            try:
+                return session.check(epoch)
+            except (UserError, CancelledError):
+                return None
+
+        def finish(result: Health | None = None) -> None:
+            if self.watch_job != job:
+                return
+            self.watch_job = ""
+            if result:
+                self.show_health(result)
+            elif not guard.offline and guard.hub_proxy:
+                self.health_label.configure(text="Проверка прервана · повтор через 5 с")
+
+        job = self.app.run("Контроль IP",probe,finish,quiet=True,failed=finish)
+        self.watch_job = job
+
+    def show_health(self, result: Health, initial: bool = False) -> None:
+        """Показать причину смены IP и подавить одинаковые сообщения о недоступности."""
+        guard = self.app.guard
+        if guard.offline or guard.epoch != result.epoch or not guard.hub_proxy or not self.unlocked:
+            return
+        if not result.ip or self.watch_warning:
+            self.app.route_label()
+        if not result.ip:
+            msg = "Пока нет замены. Новые запросы Hub приостановлены из-за " + result.reason
+            self.health_label.configure(text=msg + " · повтор через 5 с")
+            if not self.watch_warning:
+                self.app.toast.notify(msg, True)
+            self.watch_warning = True
+            return
+        if result.previous:
+            self.refresh()
+            self.app.toast.notify(f"IP изменён из-за {result.reason} · {result.previous} → {result.ip}", True)
+        elif initial:
+            self.app.toast.notify("Прокси подключён для Hub · " + result.ip)
+        elif self.watch_warning:
+            self.app.toast.notify("Связь с прокси восстановлена · " + result.ip)
+        self.watch_warning = False
+        self.health_label.configure(text=f"IPv4 · {result.ip}    HTTPS · {result.ms} мс    Проверка каждые 5 с")
 
     def toggle_proxy(self) -> None:
         """Запрашивать согласие как на общий маршрут, так и на возврат к Direct."""
@@ -228,13 +331,22 @@ class Tunnels(SmoothFrame):
                         "SOCKS5 не шифрует трафик. Владелец прокси может вести журнал. "
                         "Не вводите пароли и платёжные данные.\n\n"
                         "Можно отказаться и выбрать другой IP в списке.")
+            question += (f"\n\nПроверка через ipify каждые 5 с. При задержке от {MAX_DELAY:g} с, "
+                         "ошибке или смене выхода Hub автоматически сменит IP с уведомлением.")
         if not confirm(question):
             return
+        self.stop_watch()
+        if key:
+            self.session = FreeProxy(self.tm)
+        else:
+            epoch = guard.epoch
         self.free_busy = True
         self.refresh()
-        self.free_note.configure(text="Повторно сверяем IP выхода…" if key else "Возвращаем маршруты…")
+        self.free_note.configure(text=f"Сверяем IP выхода до {VERIFY_SECONDS:g} с. Можно нажать «Отмена»." if key else "Возвращаем маршруты…")
 
         def finish(success: bool) -> None:
+            if success and not key:
+                self.session = FreeProxy(self.tm)
             self.free_busy = False
             self.refresh()
             if success:
@@ -304,6 +416,7 @@ class Tunnels(SmoothFrame):
             self.tm.mutex.release()
         count = len(self.free_keys)
         active = self.app.guard.hub_proxy
+        self.sync_watch()
         self.free_options = {v:k for k,v in self.app.profiles.items() if k in self.free_keys}
         old = self.free_choice.get()
         names = list(self.free_options) or ["Нет проверенных IP"]
@@ -319,9 +432,9 @@ class Tunnels(SmoothFrame):
             note = "Откройте хранилище, чтобы добавить до четырёх проверенных IP."
             if unlocked:
                 note = ("Выберите GeoNode в маршрутах ниже или в «Браузере». IPv4 выхода уже сохранён."
-                        if count else "Включите Online. Добавление профилей не меняет текущие маршруты.")
+                        if count else "Включите Online и нажмите «Использовать бесплатный IP» для автоподключения.")
             if active:
-                note = ("Общий прокси до отключения или закрытия Hub. Матрица временно приостановлена."
+                note = ("Автосмена IP при задержке от 2 с или сбое. Без перехода на Direct."
                         if active in self.free_keys else "Хранилище закрыто. Запросы Hub заблокированы до разблокировки или отключения прокси.")
             self.free_note.configure(text=note)
         for b in self.xrbuttons:

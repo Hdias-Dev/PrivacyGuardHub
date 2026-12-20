@@ -12,7 +12,7 @@ from typing import Iterator, TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 from .config import Config
 from . import geonode
-from .task_runner import UserError, current_token
+from .task_runner import UserError, current_token, bounded_read, checkpoint
 from .tunnel_models import TunnelTestResult
 
 if TYPE_CHECKING:
@@ -32,6 +32,13 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
+def _socks5h_transport(proxy: str) -> Any:
+    """Ограничить ожидание приветствия и CONNECT, оставив DNS на стороне SOCKS5."""
+    from httpx_socks import SyncProxyTransport
+    return SyncProxyTransport.from_url(proxy.replace("socks5h://", "socks5://", 1),
+                                       rdns=True, trust_env=False)
+
+
 class NetworkGuard:
     """Смена поколения отменяет разрешения даже при быстром Offline → Online."""
     tunnels: "TunnelManager"
@@ -41,6 +48,7 @@ class NetworkGuard:
         self.offline = config.offline_mode
         self.epoch = 0
         self.hub_proxy = ""
+        self.hub_unavailable = False
         self.lock = threading.RLock()
         self.resources: dict[Any, int] = {}
         self._metadata: dict[tuple[str,str],tuple[float,str]] = {}
@@ -87,20 +95,36 @@ class NetworkGuard:
             revision, expected = self.tunnels.binding(key)
             if key not in self.tunnels.free_ids() or not expected:
                 raise UserError("Выберите проверенный профиль GeoNode")
-            payload = self.get(geonode.IP_ECHO,"default",key)
+            try:
+                payload = bounded_read(lambda: self.get(geonode.IP_ECHO, "default", key),
+                                       geonode.VERIFY_SECONDS, lambda: self.ensure_online(epoch))
+            except TimeoutError:
+                raise UserError("Прокси не ответил вовремя. Выберите другой IP или повторите проверку.") from None
             try:
                 actual = geonode.exit_ip(payload)
             except ValueError:
                 raise UserError("Не удалось подтвердить IPv4 выхода. Маршруты не изменены") from None
             if actual != expected:
                 raise UserError("IPv4 выхода изменился. Перепроверьте список GeoNode")
+        self.set_hub_verified(key, epoch, revision if key else 0)
+
+    def set_hub_verified(self, key: str, epoch: int, revision: int) -> None:
+        """Включить ранее проверенный профиль при неизменной версии хранилища."""
+        with self.hub_change(key, epoch):
+            if key and revision != self.tunnels.revision:
+                raise UserError("Хранилище изменилось. Повторите подключение")
+
+    @contextmanager
+    def hub_change(self, key: str, epoch: int) -> Iterator[None]:
+        """Опубликовать новый маршрут только после успешной записи под теми же замками."""
         with self.tunnels.mutex, self.lock:
+            checkpoint()
             if key:
                 self.ensure_online(epoch)
-                if revision != self.tunnels.revision:
-                    raise UserError("Хранилище изменилось. Повторите подключение")
             elif epoch != self.epoch or not self.hub_proxy:
                 raise UserError("Состояние сети изменилось. Проверьте маршрут")
+            yield
+            self.hub_unavailable = False
             self.hub_proxy = key
             self.epoch += 1
             self._metadata.clear()
@@ -123,6 +147,8 @@ class NetworkGuard:
         epoch = self.epoch
         self.ensure_online(epoch)
         key = self.route_id(action, override)
+        if self.hub_unavailable:
+            raise UserError("Прокси Hub не прошёл проверку. Ожидается рабочий IP")
         if self.hub_proxy and override and override != self.hub_proxy:
             raise UserError("Подключён общий прокси Hub. Отключите его для смены маршрута")
         if key == "direct":
@@ -200,6 +226,7 @@ class NetworkGuard:
         self.ensure_online()
         import httpx
         from httpx_socks import SyncProxyTransport
+        from python_socks import ProxyError
         with self.route(action, override) as (epoch, proxy):
             try:
                 opts: dict[str, Any] = {}
@@ -211,7 +238,7 @@ class NetworkGuard:
                     address = proxy.replace("socks4a:", "socks4:", 1).replace("https:", "http:", 1)
                     opts["transport"] = SyncProxyTransport.from_url(address, **extra)
                 elif scheme == "socks5h":
-                    opts["proxy"] = proxy
+                    opts["transport"] = _socks5h_transport(proxy)
                 elif proxy:
                     raise UserError("Неподдерживаемый транспорт")
                 client = httpx.Client(timeout=timeout, trust_env=False, follow_redirects=False, **opts)
@@ -220,7 +247,10 @@ class NetworkGuard:
                     yield epoch,client
             except (UserError, CancelledError):
                 raise
-            except httpx.HTTPError:
+            except (httpx.TimeoutException, TimeoutError):
+                self.ensure_online(epoch)
+                raise UserError("Истекло время ожидания ответа. Проверьте подключение или выберите другой IP.") from None
+            except (httpx.HTTPError, ProxyError, OSError):
                 self.ensure_online(epoch)
                 raise UserError("Ошибка HTTPS. Проверьте DNS, прокси и доступность сервиса") from None
 
@@ -245,6 +275,7 @@ class NetworkGuard:
     def _get(self, url: str, action: str, override: str, *, metadata_ip: str = "",
              account_auth: Any = None) -> str:
         self.ensure_online()
+        import httpx
         u = urlsplit(url)
         if u.scheme != "https" or not u.hostname or u.username is not None:
             raise UserError("Разрешён только HTTPS")
@@ -275,21 +306,22 @@ class NetworkGuard:
                     if metadata_ip and url=="https://ipinfo.io/json" and action=="leak_check":
                         self._remember(override,metadata_ip,result,res.headers,epoch)
                     return result
-            except (UserError, CancelledError):
+            except (UserError, CancelledError, TimeoutError, httpx.TimeoutException):
                 raise
             except Exception:
                 self.ensure_online(epoch)
                 raise UserError("Ошибка HTTPS. Проверьте DNS, прокси и доступность сервиса") from None
 
-    def proxy_exit(self, host: str, port: int, epoch: int) -> str | None:
+    def proxy_exit(self, host: str, port: int, epoch: int, *, active_key: str = "") -> str | None:
         """Проверить только фиксированный HTTPS-сервис через кандидата без записи профиля."""
         self.ensure_online(epoch)
-        if self.hub_proxy:
-            raise UserError("Для поиска новых IP сначала отключите общий прокси Hub")
+        if self.hub_proxy != active_key:
+            raise UserError("Изменился общий прокси Hub")
         import httpx
-        from socksio import SOCKSError
+        from python_socks import ProxyError
         proxy = geonode.proxy_uri(host, port)
-        client = httpx.Client(proxy=proxy, timeout=3.0, trust_env=False, follow_redirects=False)
+        client = httpx.Client(transport=_socks5h_transport(proxy), timeout=3.0,
+                              trust_env=False, follow_redirects=False)
         try:
             with self.track(client, epoch):
                 self.ensure_online(epoch)
@@ -298,7 +330,7 @@ class NetworkGuard:
                     if res.status_code != 200:
                         return None
                     data = bytearray()
-                    deadline = time.monotonic() + 4
+                    deadline = time.monotonic() + geonode.PROBE_SECONDS
                     for block in res.iter_raw():
                         self.ensure_online(epoch)
                         if len(data) + len(block) > 128 or time.monotonic() > deadline:
@@ -308,7 +340,7 @@ class NetworkGuard:
                     return geonode.exit_ip(data.decode("ascii"))
         except (UserError, CancelledError):
             raise
-        except (httpx.HTTPError, SOCKSError, OSError, ValueError):
+        except (httpx.HTTPError, ProxyError, OSError, ValueError):
             self.ensure_online(epoch)
             return None
 

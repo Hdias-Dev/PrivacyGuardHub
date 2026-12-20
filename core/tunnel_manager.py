@@ -12,7 +12,7 @@ from typing import Iterator
 from . import crypto_store, geonode
 from .network_guard import NetworkGuard, free_port
 from .paths import STORE, atomic, executable, locate
-from .task_runner import UserError, checkpoint, current_token
+from .task_runner import UserError, bounded_read, checkpoint, current_token
 from .tunnel_models import TunnelProfile, TunnelRuntimeState as State
 from .vless_parser import parse_profile, build_xray_config
 
@@ -123,6 +123,13 @@ class TunnelManager:
 
     def _commit(self, profiles: dict[str,TunnelProfile], pins: dict[str,str],
                 epoch: int | None = None) -> None:
+        blob = self._encode(profiles, pins)
+        checkpoint()
+        if epoch is not None:
+            self.guard.ensure_online(epoch)
+        self._publish(profiles, pins, blob)
+
+    def _encode(self, profiles: dict[str, TunnelProfile], pins: dict[str, str]) -> bytes:
         records: dict[str, str | dict[str, str]] = {}
         for key, p in profiles.items():
             if p.geonode:
@@ -132,14 +139,56 @@ class TunnelManager:
             else:
                 records[key] = p.uri
         data = json.dumps(records).encode()
-        blob = crypto_store.encrypt(data,self._password,"tunnels")
-        checkpoint()
-        if epoch is not None:
-            self.guard.ensure_online(epoch)
+        return crypto_store.encrypt(data,self._password,"tunnels")
+
+    def _publish(self, profiles: dict[str, TunnelProfile], pins: dict[str, str], blob: bytes) -> None:
         atomic(self.path,blob)
         self._profiles, self._pins = profiles, pins
         self.guard.clear_cache()
         self.revision += 1
+
+    def free_snapshot(self) -> tuple[int, dict[str, TunnelProfile], dict[str, str], set[str]]:
+        """Снимок бесплатных профилей для фоновой проверки без удержания замка в сети."""
+        with self.mutex:
+            if not self._password:
+                raise UserError("Сначала откройте хранилище туннелей")
+            free = {k: p for k, p in self._profiles.items() if p.geonode}
+            if not free and len(self._profiles) >= 10:
+                raise UserError("Освободите место в хранилище")
+            return (self.revision, free, {k: self._pins[k] for k in free},
+                    {p.host for p in self._profiles.values()})
+
+    def activate_free(self, profile: TunnelProfile, ip: str, epoch: int, revision: int) -> None:
+        """Применить проверенный выход GeoNode без промежуточного перехода на Direct."""
+        with self.mutex:
+            self.guard.ensure_online(epoch)
+            if revision != self.revision or not self._password:
+                raise UserError("Хранилище изменилось. Повторите подключение")
+            key = profile.id
+            if not profile.geonode or profile.uri != geonode.proxy_uri(profile.host, profile.port):
+                raise UserError("Профиль не принадлежит GeoNode")
+            geonode.public_ipv4(ip)
+            if key in self._profiles:
+                if self._profiles[key] != profile or self._pins.get(key) != ip:
+                    raise UserError("Профиль GeoNode изменился")
+                self.guard.set_hub_verified(key, epoch, revision)
+                return
+            profiles, pins = self._profiles.copy(), self._pins.copy()
+            free = [k for k, p in profiles.items() if p.geonode]
+            if any(pins[k] == ip for k in free):
+                raise UserError("Этот IP выхода уже сохранён")
+            if len(free) >= geonode.LIMIT or len(profiles) >= 10:
+                if not free:
+                    raise UserError("Освободите место в хранилище")
+                # При первом подключении все сохранённые уже проверены без успеха.
+                old = self.guard.hub_proxy or free[0]
+                if old not in free:
+                    raise UserError("Активный профиль недоступен")
+                del profiles[old], pins[old]
+            profiles[key], pins[key] = profile, ip
+            blob = self._encode(profiles, pins)
+            with self.guard.hub_change(key, epoch):
+                self._publish(profiles, pins, blob)
 
     def pin(self, key: str, address: str) -> None:
         """Сохранить эталонный IPv4 вместе с выбранным зашифрованным профилем."""
@@ -175,6 +224,7 @@ class TunnelManager:
                 raise UserError("Сначала откройте хранилище туннелей")
             revision = self.revision
             profiles, pins = self._profiles.copy(), self._pins.copy()
+        deadline = time.monotonic() + geonode.SEARCH_SECONDS
         saved = [p for p in profiles.values() if p.geonode]
         capacity = min(geonode.LIMIT, 10 - len(profiles) + len(saved))
         if not capacity:
@@ -188,9 +238,15 @@ class TunnelManager:
             if self.revision != revision or guard.route_id("default") != route:
                 raise UserError("Хранилище или маршрут изменились. Повторите проверку")
 
+        def fetch(url: str) -> str:
+            budget = min(geonode.VERIFY_SECONDS, deadline - time.monotonic())
+            try:
+                return bounded_read(lambda: guard.get(url, "default", route), budget, check_state)
+            except TimeoutError:
+                raise UserError("Время проверки GeoNode истекло. Хранилище не изменено.") from None
+
         def control() -> str:
-            check_state()
-            value = guard.get(geonode.IP_ECHO, "default", route)
+            value = fetch(geonode.IP_ECHO)
             try:
                 return geonode.exit_ip(value)
             except ValueError:
@@ -208,8 +264,14 @@ class TunnelManager:
             check_state()
             checked += 1
             if token:
-                token.status(f"GeoNode · проверка {checked}")
-            address = guard.proxy_exit(p.host, p.port, epoch)
+                token.status(f"GeoNode · проверка {checked} · осталось {max(1, int(deadline - time.monotonic()))} с")
+            budget = min(geonode.PROBE_SECONDS, deadline - time.monotonic())
+            try:
+                address = bounded_read(lambda: guard.proxy_exit(p.host, p.port, epoch), budget, check_state)
+            except TimeoutError:
+                if p.id in pins and time.monotonic() >= deadline:
+                    raise UserError("Проверка прервана по времени. Сохранённые IP не изменены.") from None
+                return None
             check_state()
             return address if address not in exits else None
 
@@ -227,8 +289,10 @@ class TunnelManager:
             check_state()
             if token:
                 token.status("Загрузка списка GeoNode…")
-            items = geonode.candidates(guard.get(geonode.LIST_URL, "default", route))
+            items = geonode.candidates(fetch(geonode.LIST_URL))
             for index, p in enumerate(items):
+                if time.monotonic() >= deadline:
+                    break
                 if token:
                     token.progress(index / len(items))
                 if p.host in hosts or p.host == baseline or p.id in profiles:
@@ -244,6 +308,8 @@ class TunnelManager:
         if removed:
             # Не стирать профили при общем сбое сети или недоступности ipify.
             control()
+        if not (total + added) and time.monotonic() >= deadline:
+            raise UserError("Время поиска истекло. Рабочие IP не найдены, хранилище не изменено.")
         with self.mutex:
             check_state()
             if added or removed:

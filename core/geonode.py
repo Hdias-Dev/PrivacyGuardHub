@@ -9,6 +9,9 @@ from .tunnel_models import TunnelProfile
 from .vless_parser import parse_profile
 
 LIMIT = 4
+VERIFY_SECONDS = 8.0
+PROBE_SECONDS = 4.0
+SEARCH_SECONDS = 35.0
 LIST_URL = ("https://proxylist.geonode.com/api/proxy-list?limit=20&page=1"
             "&sort_by=lastChecked&sort_type=desc&protocols=socks5")
 IP_ECHO = "https://api.ipify.org?format=json"

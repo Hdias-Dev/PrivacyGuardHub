@@ -13,7 +13,7 @@ from gui.app import App
 from PIL import Image, ImageTk
 from gui.eagle_animator import frames,frame,opaque
 from gui.theme import BG, PANEL
-from core.browser import discover
+from core.browser import channel_browser, discover
 from gui.splash_screen import SplashScreen
 
 
@@ -98,6 +98,7 @@ def main(smoke: bool = False) -> None:
             t.status("Проверка хранилища туннелей…")
             tools = {name:bool(paths.locate(name)) for name in ("gpg","exiftool","xray")}
             tools["chromium"] = discover()
+            tools["channel_browser"] = channel_browser()
             tools.update({name:importlib.util.find_spec(name) is not None for name in ("docx","pypdf")})
             if cfg.xray:
                 try:

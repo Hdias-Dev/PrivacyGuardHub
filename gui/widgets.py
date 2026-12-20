@@ -286,3 +286,31 @@ class AnimatedSlider(c.CTkSlider):
                 self._motion = self._shown = None
 
         move()
+
+
+def telegram_icon() -> c.CTkImage:
+    """Нарисовать бумажный самолётик с запасом разрешения для экранов HiDPI."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGBA", (128, 128))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((2, 2, 125, 125), fill="#27A7E7")
+    draw.polygon([(24, 61), (99, 32), (101, 34), (87, 100), (83, 101),
+                  (56, 76), (52, 94), (44, 69), (24, 63)], fill="white")
+    draw.polygon([(44, 69), (88, 43), (56, 76), (52, 94)], fill="#B5E4FA")
+    draw.polygon([(52, 94), (56, 76), (66, 84)], fill="#8CCBEC")
+    return c.CTkImage(light_image=image, size=(26, 26))
+
+
+class ChannelLink(c.CTkFrame):
+    """Показывать подсказку в свободной части строки без сдвига меню."""
+    def __init__(self, parent: Any, command: Callable[[], None]) -> None:
+        super().__init__(parent, fg_color="transparent")
+        self.icon = c.CTkButton(self, text="", image=telegram_icon(), command=command,
+                                width=34, height=34, corner_radius=4, border_spacing=0,
+                                fg_color="transparent", hover_color=EDGE)
+        self.icon.pack(side="left")
+        self.hint = c.CTkLabel(self, text="", anchor="w", text_color=TEXT)
+        self.hint.pack(side="left", padx=8)
+        self.icon.bind("<Enter>", lambda event: self.hint.configure(text="канал проекта"))
+        self.icon.bind("<Leave>", lambda event: self.hint.configure(text=""))

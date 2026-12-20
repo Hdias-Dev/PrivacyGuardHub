@@ -6,7 +6,8 @@ import secrets
 from concurrent.futures import ThreadPoolExecutor, CancelledError, Future
 from dataclasses import dataclass
 from queue import Queue
-from typing import Callable, Any
+from typing import Callable, Any, TypeVar
+from time import monotonic
 from .logger import LOG
 
 
@@ -80,6 +81,58 @@ def checkpoint() -> None:
     token = current_token.get()
     if token:
         token.check()
+
+
+_T = TypeVar("_T")
+_read_slots = threading.BoundedSemaphore(4)
+
+
+def bounded_read(read: Callable[[], _T], seconds: float, check: Callable[[], None]) -> _T:
+    """Ограничить ожидание сетевого чтения, включая DNS и закрытие клиента.
+
+    Только вызывающая задача вправе менять маршрут или хранилище. Отозванное
+    чтение не публикует событий в GUI и не занимает поток основного пула.
+    """
+    check()
+    deadline = monotonic() + seconds
+    if seconds <= 0:
+        raise TimeoutError
+    if not _read_slots.acquire(blocking=False):
+        raise UserError("Предыдущие запросы ещё закрываются. Повторите проверку позже.")
+    token = Token(Queue())
+    result: Future[_T] = Future()
+    ready = threading.Event()
+
+    def worker() -> None:
+        reset = current_token.set(token)
+        try:
+            token.check()
+            result.set_result(read())
+        except Exception as exc:
+            result.set_exception(exc)
+        finally:
+            current_token.reset(reset)
+            _read_slots.release()
+            ready.set()
+
+    try:
+        threading.Thread(target=worker, name="HubNetworkRead", daemon=True).start()
+    except RuntimeError:
+        _read_slots.release()
+        raise
+    try:
+        while True:
+            check()
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            if ready.wait(min(remaining, .075)):
+                check()
+                if monotonic() >= deadline:
+                    raise TimeoutError
+                return result.result()
+    finally:
+        token.stop.set()
 
 
 def describe(exc: Exception) -> str:

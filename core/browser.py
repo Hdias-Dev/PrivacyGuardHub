@@ -16,9 +16,12 @@ from .paths import executable, locate, WINDOWS
 from .task_runner import UserError, Token
 
 
-def discover() -> str:
-    """Искать только известные браузеры в стандартных местах."""
-    for name in ("chromium", "chromium-browser", "google-chrome", "brave-browser", "chrome.exe", "msedge.exe"):
+PROJECT_CHANNEL = "https://t.me/privacyguard_hub"
+CHROME_PATH = "Google/Chrome/Application/chrome.exe"
+
+
+def _find_browser(names: tuple[str, ...], windows_paths: tuple[str, ...]) -> str:
+    for name in names:
         found = locate(name)
         if found:
             return found
@@ -26,13 +29,45 @@ def discover() -> str:
         for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
             if var not in os.environ:
                 continue
-            for path in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe",
-                         "BraveSoftware/Brave-Browser/Application/brave.exe"):
+            for path in windows_paths:
                 try:
                     return executable(str(Path(os.environ[var]) / path))
                 except (ValueError, OSError):
                     continue
     return ""
+
+
+def discover() -> str:
+    """Искать только известные браузеры в стандартных местах."""
+    return _find_browser(
+        ("chromium", "chromium-browser", "google-chrome", "brave-browser", "chrome.exe", "msedge.exe"),
+        (CHROME_PATH, "Microsoft/Edge/Application/msedge.exe", "BraveSoftware/Brave-Browser/Application/brave.exe"),
+    )
+
+
+def channel_browser() -> tuple[str, str]:
+    """Предпочесть Chrome, предложить Chromium при отсутствии Chrome."""
+    names = ("chrome.exe",) if WINDOWS else ("google-chrome", "google-chrome-stable")
+    chrome = _find_browser(names, (CHROME_PATH,))
+    if chrome:
+        return "Chrome", chrome
+    chromium = _find_browser(("chromium", "chromium-browser"), ())
+    return ("Chromium", chromium) if chromium else ("", "")
+
+
+def open_channel(binary: str, guard: NetworkGuard, epoch: int) -> None:
+    """Открыть только адрес канала после подтверждения прямого запуска."""
+    guard.ensure_online(epoch)
+    try:
+        path = executable(binary)
+    except (ValueError, OSError):
+        raise UserError("Браузер недоступен. Проверьте установку Chrome или Chromium.") from None
+    with guard.lock:
+        guard.ensure_online(epoch)
+        if guard.hub_proxy:
+            raise UserError("Для общего прокси Hub выберите изолированный браузер")
+        subprocess.Popen([path, PROJECT_CHANNEL], shell=False, start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def browser_args(binary: str, folder: str, proxy: str, private: bool, url: str = "") -> list[str]:

@@ -1,284 +1,195 @@
-# PrivacyGuard Hub
-## RU
+# PrivacyGuard Hub 1.10.0
 
-**Local Privacy & Anonymity Suite** — единый десктопный центр для самоаудита безопасности системы, цифровой гигиены и удобного запуска проверенных инструментов приватности на Windows 10/11 и Linux.
+Локальный аудит Windows 10/11 x64 и Linux с Python 3.11+. Проект содержит исходники и сценарии сборки. Файлы установщиков сторонних программ не входят в комплект.
 
-Утилита не обещает «магической невидимости» и не заменяет здравый смысл — вместо этого она собирает практические инструменты защиты в одном окне, честно подсвечивает слабые места и помогает держать под контролем собственные подключения, файлы и маршруты трафика.
+Оформление всегда тёмное. Настройки прозрачности и анимации доступны в разделе «Функции».
 
-## Основные возможности
+Нижняя панель показывает ход загрузки. После скачивания файла на две секунды появляется «Загрузка завершена», после получения данных — «Информация загружена». Когда активных задач нет, полоса обнуляется и появляется «Загрузок нет».
 
-- **Аудит утечек и сети.** Проверка внешнего IPv4/IPv6, ASN, используемых DNS-серверов и активных VPN-интерфейсов с предупреждениями о возможных утечках. Встроенный пассивный **Сторож VPN** отслеживает обрыв интерфейса или внезапную смену IP без вмешательства в системную таблицу маршрутизации.
-- **Анализ портов и процессов.** Просмотр активных TCP/UDP соединений с привязкой к процессам (PID), поиск открытых listening-портов с оценкой риска (RDP, SMB, Telnet, VNC и др.) и read-only проверка статуса брандмауэра.
-- **Каталог privacy-приложений (Apps Hub).** Подборка из 26+ проверенных open-source решений по 10 категориям — от браузеров (Tor Browser, Mullvad Browser, LibreWolf) и мессенджеров (SimpleX Chat, Signal) до шифрования (VeraCrypt, Cryptomator), очистки метаданных (ExifTool, MAT2) и изолированных ОС (Tails, Whonix, Qubes OS). Утилита определяет, какие программы установлены или запущены, позволяет безопасно их запускать и проверять контрольные суммы SHA-256 и PGP-подписи (`.asc`) скачанных установщиков.
-- **Менеджер туннелей (`Proxy / VLESS / Xray`).** Компактное управление пользовательскими профилями (`HTTP`, `HTTPS`, `SOCKS5/5h`, `VLESS + TLS/REALITY` через внешний бинарник `Xray-core`) с назначением отдельного маршрута под каждое действие: проверку утечек, аудит TLS, мониторинг IP или запуск поддерживаемых программ. Конфигурация `Xray` передаётся строго через `stdin:` без записи ключей на диск, а профили хранятся в зашифрованном контейнере `AES-256-GCM`.
-- **Проверка URL и TLS.** Офлайн-эвристика признаков фишинга (Punycode/IDN, гомоглифы, IP вместо домена, подозрительные поддомены) и проверка SSL/TLS-сертификата (версия протокола, издатель, срок действия) с удалённым DNS-резолвингом при работе через туннель.
-- **Файлы и OPSEC.** Потоковое вычисление SHA-256/SHA-512 и удаление базовых метаданных изображений (EXIF/GPS) — а при наличии опциональных библиотек также PDF и DOCX — с сохранением очищенной копии без перезаписи оригинала.
-- **Отчёты и индекс приватности.** Прозрачная оценка состояния системы (0–100), экспорт в JSON или Markdown и опциональное шифрование отчётов паролем (`.pghub.enc`).
-- **Стартовый экран с подсказками.** Плавный экран загрузки с анимированным логотипом орла, отображением реальных шагов инициализации и короткими практическими советами по OPSEC и анонимности.
+## Linux x86-64
 
-## Принципы безопасности
+В переносимой версии Python, Tcl/Tk и модули для PDF/DOCX уже в комплекте. Нужны glibc 2.34 или новее и графический сеанс X11 либо Wayland с XWayland. Распакуйте архив целиком в пустой каталог и запустите программу от обычного пользователя.
 
-- **Глобальный `Offline-режим`** — одной кнопкой блокирует все внешние сетевые запросы (включая туннели).
-- **Ноль телеметрии** — без аналитики, внешних шрифтов, CDN и скрытых автообновлений.
-- **Никаких скрытых загрузок** — сторонние приложения и бинарник `Xray-core` не вшиваются в утилиту и не скачиваются молча.
-- **Безопасность по умолчанию** — без `shell=True`, без хранения паролей и UUID в открытом виде, с фильтрацией чувствительных данных в локальных логах.
-
-## Назначение и ограничения
-
-PrivacyGuard Hub создан исключительно для легального самоаудита и защиты собственного устройства. В утилите нет инструментов для сканирования чужих сетей, обхода защиты или атак.
-
-# US
-
-**Local Privacy & Anonymity Suite** — a unified desktop hub for system security self-auditing, digital hygiene, and convenient launching of vetted privacy tools on Windows 10/11 and Linux.
-
-It does not promise "magic invisibility" or replace common sense. Instead, it brings practical defensive tools together in a single window, honestly highlights weak spots, and helps you stay in control of your connections, files, and traffic routes.
-
-## Key Features
-
-- **Network & Leak Audit.** Checks external IPv4/IPv6 addresses, ASN, DNS servers in use, and active VPN interfaces, with warnings about potential leaks. A built-in passive **VPN Watchdog** monitors interface drops or sudden IP changes without modifying your system routing table.
-- **Ports & Process Analysis.** Displays active TCP/UDP connections mapped to their processes (PID), finds open listening ports with risk ratings (RDP, SMB, Telnet, VNC, etc.), and performs a read-only check of firewall status.
-- **Privacy Apps Hub.** A curated catalog of 26+ vetted open-source solutions across 10 categories — from browsers (Tor Browser, Mullvad Browser, LibreWolf) and messengers (SimpleX Chat, Signal) to encryption (VeraCrypt, Cryptomator), metadata removal (ExifTool, MAT2), and isolated operating systems (Tails, Whonix, Qubes OS). The utility detects which programs are installed or running, launches them safely, and verifies SHA-256 checksums and PGP signatures (`.asc`) for downloaded installers.
-- **Tunnel Manager (`Proxy / VLESS / Xray`).** Compact management of custom profiles (`HTTP`, `HTTPS`, `SOCKS5/5h`, `VLESS + TLS/REALITY` via an external `Xray-core` binary) with per-action routing for leak checks, TLS audits, IP monitoring, or launching supported apps. Xray configs are passed strictly through `stdin:` without writing keys to disk, and profiles are stored in an encrypted `AES-256-GCM` container.
-- **URL & TLS Inspector.** Offline phishing heuristics (Punycode/IDN, homoglyphs, IP addresses instead of domains, suspicious subdomains) and SSL/TLS certificate inspection (protocol version, issuer, expiration date) with remote DNS resolution when working through a tunnel.
-- **Files & OPSEC.** Streaming SHA-256/SHA-512 checksum calculation and removal of basic image metadata (EXIF/GPS) — plus PDF and DOCX when optional libraries are installed — saving a clean copy without overwriting the original.
-- **Reports & Privacy Score.** A transparent system rating (0–100), export to JSON or Markdown, and optional password-based report encryption (`.pghub.enc`).
-- **Startup Screen with Tips.** A smooth loading screen featuring an animated eagle logo, live initialization steps, and short practical tips on OPSEC and anonymity.
-
-## Security Principles
-
-- **Global Offline Mode** — blocks all external network requests (including tunnels) with a single button.
-- **Zero Telemetry** — no analytics, external fonts, CDNs, or hidden auto-updates.
-- **No Hidden Downloads** — third-party applications and the `Xray-core` binary are never bundled into the utility or downloaded silently.
-- **Secure by Default** — no `shell=True`, no plaintext storage of passwords or UUIDs, and filtering of sensitive data from local logs.
-
-## Intended Use & Limitations
-
-## Installation & Running (Linux)
-
-### Prerequisites
-
-- **Python 3.11+** with **Tkinter** support
-- **Git**
-
-Install the required system packages for your distribution:
-
-**Arch Linux / Manjaro / EndeavourOS:**
-```bash
-sudo pacman -S --needed git python tk
-```
-
-**Ubuntu / Debian:**
-```bash
-sudo apt update && sudo apt install -y git python3 python3-venv python3-tk
-```
-
-**Fedora:**
-```bash
-sudo dnf install -y git python3 python3-tkinter
-```
-
-### Setup & Launch
-
-1. Clone the repository and enter the project directory:
-   ```bash
-   git clone https://github.com/Hdias-Dev/PrivacyGuardHub.git
-   cd PrivacyGuardHub
-   ```
-
-2. Create and activate a virtual environment:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. Install Python dependencies:
-   ```bash
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-
-4. Run the application:
-   ```bash
-   python main.py
-   ```
-
-For subsequent launches, just reactivate the environment and run the app:
-
-```bash
+~~~bash
+tar -xzf PrivacyGuardHub-1.10.0-linux-x64.tar.gz
 cd PrivacyGuardHub
-source .venv/bin/activate
-python main.py
-```
+./PrivacyGuardHub
+~~~
 
-### Optional Dependencies
+Для автономной проверки компонентов без дисплея выполните `./PrivacyGuardHub --self-test`. Если ваша система несовместима с готовой сборкой, используйте [инструкцию по установке из исходников](INSTALL-LINUX.md). В архиве исходников также есть [инструкция по пересборке Linux](packaging_linux/README.md).
 
-The core app runs without these, unlocking additional features when present:
+## Windows x64
 
-- **PDF & DOCX metadata removal** (install inside the active `.venv`):
-  ```bash
-  pip install pypdf python-docx
-  ```
-- **PGP signature verification (`.asc`) & extended metadata inspection:**
-  - Arch Linux: `sudo pacman -S --needed gnupg perl-image-exiftool`
-  - Ubuntu / Debian: `sudo apt install -y gnupg libimage-exiftool-perl`
-  - Fedora: `sudo dnf install -y gnupg2 perl-Image-ExifTool`
-- **VLESS / Xray tunnels:** Install `Xray-core` separately from its official releases and set the path to the `xray` binary inside the app settings under **Tunnels & Routes**.
+В переносимой сборке 1.10.0 распакуйте всю папку и запустите PrivacyGuardHub.exe рядом с python313.dll. Сборка включает Python, Tcl/Tk и основные библиотеки. Необязательные модули для очистки PDF и DOCX в неё не входят.
 
-### Troubleshooting
+Заставка и основное окно появляются после первой отрисовки. Перемещением окна управляет Windows. Масштаб интерфейса задаётся при запуске. Если вы меняли системный масштаб, перезапустите Hub.
 
-- **`externally-managed-environment` (PEP 668):** Always install Python packages inside `.venv` rather than system-wide with `pip`.
-- **`No module named '_tkinter'`:** Make sure the Tk package for your distro (`tk`, `python3-tk`, or `python3-tkinter`) is installed, then recreate `.venv` if needed.
+### Самостоятельная сборка через PyInstaller
 
-## Installation & Running (Windows)
+Для сборки установите 64-разрядный Python 3.12 с поддержкой Tcl/Tk и venv. Откройте PowerShell в распакованном каталоге с main.py. Проверьте путь к интерпретатору.
 
-### Prerequisites
+~~~powershell
+python -c "import sys,tkinter; print(sys.executable, sys.version)"
+.\build_windows.ps1
+~~~
 
-- **Windows 10 / 11**
-- **Python 3.11+** (standard Windows installations include Tkinter)
-- **Git**
+Если python не указывает на нужный интерпретатор, используйте параметр -Python с полным путём к python.exe. Соблюдайте локальную политику запуска сценариев. Для ручной сборки без запуска ps1 выполните последовательно следующие команды. Продолжайте только при успешном завершении каждой команды.
 
-Install Git and Python using `winget` in **PowerShell** (or download the official installers from `git-scm.com` and `python.org/downloads`):
+~~~powershell
+python -m venv .venv-win
+.\.venv-win\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv-win\Scripts\python.exe -m pip check
+.\.venv-win\Scripts\python.exe -m pytest -q
+.\.venv-win\Scripts\python.exe main.py --smoke-test
+.\.venv-win\Scripts\python.exe -m PyInstaller --clean --noconfirm privacyguard.spec
+Start-Process -FilePath .\dist\PrivacyGuardHub.exe -ArgumentList '--smoke-test' -Wait -PassThru
+Get-FileHash .\dist\PrivacyGuardHub.exe -Algorithm SHA256
+~~~
 
-```powershell
-# Git
-winget install --id Git.Git -e --source winget
+Сценарий build_windows.ps1 дополнительно проверяет код завершения EXE и записывает dist\versions.txt и dist\SHA256SUMS.txt. Самостоятельная сборка не подписана Authenticode. Пользовательские данные лежат в %LOCALAPPDATA%\PrivacyGuardHub. Сборку выполняйте из исходного каталога на Windows согласно [документации PyInstaller](https://pyinstaller.org/en/stable/).
 
-# Python 3.13 (recommended for broad prebuilt wheel compatibility)
-winget install -e --id Python.Python.3.13
+Для сборки в собственном репозитории GitHub разместите содержимое каталога privacyguard_hub в корне репозитория, включая .github. В Actions выберите PrivacyGuard Hub → Run workflow. После успешной сборки Windows скачайте артефакт PrivacyGuardHub-Windows-x64. Запуск ручной. Не загружайте личные отчёты, конфигурацию и хранилище в репозиторий.
 
-# Or install the official Python Install Manager (latest Python runtime)
-# winget install 9NQ7512CXL7T
-```
+## Что изменилось в 1.5
 
-> **Note:** Close and reopen PowerShell after installing so your `PATH` refreshes.
+### Загрузка приложений
 
-### Setup & Launch (PowerShell)
+Отключите Offline и откройте «Каталог приложений». Для автоматического подбора выберите действие на карточке. Файлы сохраняются в ~/Downloads/PrivacyGuard Hub.
 
-1. Clone the repository and enter the project directory:
-   ```powershell
-   git clone https://github.com/Hdias-Dev/PrivacyGuardHub.git
-   cd PrivacyGuardHub
-   ```
+- В Linux нажмите «Скачать и установить». Пакеты DEB, RPM и Arch передаются dpkg, rpm или pacman соответственно. Системное разрешение запрашивает [polkit через pkexec](https://man.archlinux.org/man/pkexec.1.en). Для AppImage и поддерживаемых архивов Hub сохраняет программу в папке пользователя и привязывает путь к карточке. Поддерживаются обычные ZIP, TAR.GZ, TAR.XZ и TAR.BZ2 без ссылок с известным файлом запуска для Tor Browser, Mullvad Browser, Thunderbird, Brave, age и DNSCrypt-Proxy.
+- В Windows нажмите «Скачать и открыть EXE». Hub запускает EXE через [Windows Shell](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-shellexecuteexw) и до восьми секунд ждёт видимого окна запущенного процесса. Если установка продолжилась в другом процессе, уведомление подтвердит только запуск EXE. Завершите шаги мастера и нажмите «Пересканировать».
+- Для уже скачанного файла используйте «Установить из файла» или «Открыть EXE». Для выбора папки, файла релиза либо прямой ссылки откройте «Вручную». Если требуется только сохранение, используйте «Только скачать» или отключите установку в диалоге.
+- Перед установкой Hub повторно вычисляет SHA-256. При отсутствии эталона или ручном выборе локального файла сверьте контрольную сумму и подтвердите запуск. Ошибка проверки блокирует установку. Offline блокирует начало установки. Системные установщики используют собственные настройки сети. Уже запущенная системная транзакция завершается под управлением ОС.
 
-2. Create and activate a virtual environment:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-   *(If you prefer **Command Prompt**, run `.venv\Scripts\activate.bat` instead.)*
+- Для Tor Browser используются [манифесты Tor Project](https://aus1.torproject.org/torbrowser/update_3/release/). Для русской сборки Thunderbird используются [список версий](https://product-details.mozilla.org/1.0/thunderbird_versions.json) и SHA256SUMS из [архива Mozilla](https://archive.mozilla.org/pub/thunderbird/releases/).
+- Для KeePassXC, Cryptomator, age, DNSCrypt-Proxy, simplewall, ExifCleaner, Mullvad VPN, SimpleX Chat, Brave, Session, IVPN, OnionShare и Bitwarden запрашиваются данные [GitHub Releases](https://docs.github.com/en/rest/releases/releases) закреплённых репозиториев. Для Bitwarden рассматриваются последние 20 релизов и отбирается стабильный Desktop. Публикация подходящей сборки для вашей ОС зависит от издателя.
+- Подбор рассчитан на Windows и Linux x86-64 и ARM64. Учитывается семейство дистрибутива Linux. Поддержка источника не гарантирует, что в имени файла указана архитектура. Для Xray встроенной загрузки нет.
+- Список файлов и пакеты используют маршрут download из матрицы. Переход на Direct при ошибке туннеля запрещён. Файлы не заменяются. Для сохранения нужна файловая система с поддержкой жёстких ссылок. Лимит загрузки 12 ГиБ. Если источник публикует поддерживаемый SHA-256, несовпадение блокирует сохранение. Во всех случаях перед запуском проверьте подпись или независимый эталон через «Файлы и OPSEC». Совпадение хеша с ответом того же сервера само по себе не подтверждает подлинность.
 
-3. Install Python dependencies:
-   ```powershell
-   python -m pip install --upgrade pip
-   python -m pip install -r requirements.txt
-   ```
+### Генератор профилей
 
-4. Run the application:
-   ```powershell
-   python main.py
-   ```
+Выберите одну из 16 стран и нажмите «Сгенерировать». Получите вымышленное имя, город, страну, дату рождения и возраст. Можно задать от 18 до 100 лет. Если оставить поле пустым, Hub выберет от 18 до 80 лет. Истории нет. Буфер обмена меняется только по кнопке. Эти тестовые данные не используются для входа или регистрации.
 
-For subsequent launches, just reactivate the virtual environment and run the app:
+### Почта
 
-```powershell
-cd PrivacyGuardHub
-.\.venv\Scripts\Activate.ps1
-python main.py
-```
+1. Выберите Gmail, Outlook, Proton Mail или «Другой домен». Для собственного сервиса можно указать HTTPS-адрес главной страницы почтовой панели без пути, токена или параметров. Можно хранить адрес и без привязки к порталу.
+2. «Регистрация у провайдера» открывает страницу в браузере после подтверждения. Выделить почтовый адрес может провайдер или администратор домена. Например, для Google Workspace нужно [подтвердить права на домен](https://support.google.com/a/answer/14215616?hl=en). Уже зарегистрированные адреса можно сразу добавить.
+3. Создайте локальный список с отдельным паролем от 10 символов. При следующих запусках выбирайте «Разблокировать». В файле `mail.enc.json` рядом с конфигурацией хранятся зашифрованные адреса, названия провайдеров и адреса порталов. Потерянный пароль списка восстановить нельзя.
+4. «Входящие» и «Сменить пароль» ведут в браузер. Проверьте домен и выбранный аккаунт. Для своего домена обе кнопки открывают указанный портал. Пароли ящиков Hub не запрашивает. Удаление записи из Hub не закрывает ящик.
+5. Нажмите «Жду код» для выбранного ящика, указав домен отправителя и время ожидания. Отметьте получение вручную, выберите «Сверить .eml» или «Папка .eml». Для автоматического оповещения почтовый клиент должен сохранять отдельные .eml в выбранной локальной папке. Каждые 10 секунд до конца таймера сверяются заголовки свежих файлов на верхнем уровне папки (до 5000 записей). Не используйте сетевые диски. Сравниваются домен From, адрес To и время Date. Заголовки можно подделать. Совпадение не доказывает наличие или подлинность кода. Проверьте само письмо. Hub не синхронизируется с почтовым сервером и не извлекает коды. Таймеры и пути папок удаляются из памяти при блокировке списка.
+6. Нажмите «Заблокировать» перед уходом от компьютера. Переход в другой раздел оставляет список разблокированным.
 
-### Optional Dependencies
+### Отрисовка Linux
 
-The core app runs without these, unlocking additional features when present:
+При переходе в полноэкранный режим по F11, выходе по Esc и изменении размеров через оконный менеджер Hub обновляет видимые области в первом свободном цикле Tk. Когда размеры стабилизируются, приложение заново рисует элементы текущей страницы. Прокрутка и выбранная прозрачность сохраняются.
 
-- **PDF & DOCX metadata removal** (install inside the active `.venv`):
-  ```powershell
-  python -m pip install pypdf python-docx
-  ```
-- **PGP signature verification (`.asc`) via Gpg4win:**
-  ```powershell
-  winget install -e --id GnuPG.Gpg4win
-  ```
-- **Extended metadata inspection via ExifTool:**
-  ```powershell
-  winget install -e --id OliverBetz.ExifTool
-  ```
-- **VLESS / Xray tunnels:** Download `Xray-core` separately from its official releases and set the path to `xray.exe` inside the app settings under **Tunnels & Routes**.
+Для элементов управления используются векторные контуры, кадры заставки подготовлены с непрозрачным фоном. На X11 и XWayland окно сразу получает выбранную прозрачность. Приложение перерисовывает видимые элементы после расчёта размеров и ещё раз после закрытия заставки. Если композитор показывает следы при движении окна, можно выключить «Функции → Прозрачное окно». Прокрутка каталога работает над карточками, кнопками и полями фильтров.
 
-### Troubleshooting
+## Новое в 1.3
 
-- **`Activate.ps1 cannot be loaded because running scripts is disabled`:** Run the following once in PowerShell to allow local scripts for your user account, then retry activation (or use Command Prompt):
-  ```powershell
-  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-  ```
-- **`python` opens the Microsoft Store:** Go to **Settings → Apps → Advanced app settings → App execution aliases** and turn off `python.exe` and `python3.exe`.
-- **`python` or `git` is not recognized after `winget install`:** Close and reopen the terminal window so the updated `PATH` takes effect.
-- **New `winget` commands not found:** Older Windows 10 builds may need **App Installer** installed or updated from the Microsoft Store.
+В главном окне используются собственные кнопки управления для Windows и Linux. Перетащите заголовок для перемещения окна или нажмите дважды для разворачивания. F11 переключает полноэкранный режим, Esc выходит из него. Менеджер окон может управлять оформлением и размещением самостоятельно, в частности в мозаичном режиме Hyprland. Заставка центрируется внутри доступной области при изменении размера окна. Движение прокрутки и переходов можно отключить в «Функциях».
 
-## Building a Standalone Executable (PyInstaller)
+При открытии HTTPS-ссылок из каталога или «Проверки URL / TLS» можно отменить переход, выбрать системный браузер или изолированный сеанс. Предупреждение о возможном раскрытии IP действует при переходе из Hub. Оно не означает, что утечка обнаружена. Вкладки браузеров и системный трафик не перехватываются. Для отдельного сеанса настройте профиль с эталонным IPv4. Перед запуском Hub сверяет адрес. Открываемый URL может быть виден в аргументах браузера, поэтому не передавайте ссылки с секретами. Настройки изоляции и их ограничения описаны ниже.
 
-You can package PrivacyGuard Hub into a standalone executable using **PyInstaller** so users do not need a Python installation.
+## Монитор автозагрузки в 1.2
 
-> **Important:** PyInstaller cannot cross-compile between operating systems. Build the Windows `.exe` on **Windows** (or on a Windows CI runner such as GitHub Actions). Building on Linux produces a native Linux binary, not an `.exe`.
+Откройте «Защита → Автозагрузка». По умолчанию Hub создаёт первый снимок без тревог, затем сверяет регистрации раз в 60 секунд, пока окно приложения открыто или свёрнуто. После перезапуска он сравнит доступные записи с предыдущим снимком. Кнопка «Проверить» выполняет внеочередную проверку. Утилита сама не прописывается в автозагрузку.
 
-### 1. Prepare the Environment
+- На Windows проверяются доступные задания Планировщика с активными триггерами загрузки или входа, Run и RunOnce для HKCU и HKLM, стандартные папки Startup пользователя и системы. Для задач нужен штатный Windows PowerShell. Доступность некоторых записей зависит от прав. Локальная цель .lnk показывается, когда она доступна в LinkInfo.
+- На Linux проверяются .desktop в каталогах XDG autostart, ссылки .wants и .requires на службы и таймеры systemd, @reboot в доступных crontab, прямые exec-once в файлах .conf из каталога hypr внутри XDG_CONFIG_HOME. Не все файлы конфигурации Hyprland обязательно активны. Вложенные подключения и выражения не вычисляются.
+- «Неизвестные» показывает записи, которые не соответствуют исключениям. Неизвестный статус не является диагнозом заражения. Для конкретной записи доступны путь, источник, отпечаток регистрации, время обнаружения и, если ОС сообщила, время последнего запуска задания или службы. Этот запуск мог произойти и по другой причине. Время с Z указано в UTC. Если несколько изменений обнаружены за один опрос, их точный порядок неизвестен.
+- При обнаружении новой неизвестной или изменённой записи появляется баннер и отметка в меню. В отчёт передаётся только число требующих внимания изменений. Оповещение ОС использует NotifyIcon на Windows или notify-send на Linux и зависит от настроек рабочего стола. Под Hyprland необходим активный сервер уведомлений, например mako или SwayNotificationCenter.
+- «Исключения» показывает список типовых путей и совпавшие регистрации. Правила применяются к XDG и Run/RunOnce при совпадении пути и параметров. Примеры включают Steam, Nextcloud, KeePassXC, а на Windows также OneDrive и Dropbox. Бинарные файлы и цифровые подписи не проверяются. При обновлении существующей команды предупреждение отправляется даже для типового приложения.
+- Подтверждайте вручную только проверенные команды. При повторном добавлении той же регистрации с тем же отпечатком уведомление подавляется. Изменение регистрации снимает подтверждение. Кнопка «Сбросить свои» очищает все ручные исключения. Все три переключателя есть также в разделе «Функции».
+- Снимок и последние 200 изменений хранятся локально в startup.json рядом с каталогом logs. Для Linux это по умолчанию ~/.local/state/privacyguard-hub, для Windows — %LOCALAPPDATA%\PrivacyGuardHub. Имена и пути хранятся открыто, аргументы команд заменены отпечатком. Не публикуйте этот файл. Для новой точки отсчёта закройте Hub и перенесите файл в резервную папку, это также сбросит историю и ручные исключения.
 
-Complete the **Setup & Launch** steps for your platform first, ensure `.venv` is activated, and install or update PyInstaller:
+Модуль отслеживает регистрации, не выполняет найденные команды, не блокирует приложения и не заменяет проверку файлов антивирусом. Изменения, полностью отменённые между проверками, могут остаться незамеченными. Отсутствие записей не доказывает отсутствие вредоносного ПО.
 
-```powershell
-# Windows (PowerShell)
-python -m pip install --upgrade pyinstaller
-```
+Справочные материалы по механизмам ОС доступны у [Microsoft для Run и RunOnce](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys), в [схеме Планировщика](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-triggers-tasktype-element), [спецификации XDG](https://specifications.freedesktop.org/autostart-spec/latest/) и [руководстве systemd.unit](https://man7.org/linux/man-pages/man5/systemd.unit.5.html).
 
-```bash
-# Linux
-pip install --upgrade pyinstaller
-```
+## Новое в 1.1
 
-### 2. Option A — Build Using the `.spec` File
+В боковом меню три группы без нумерации. В «Функциях» можно изменить прозрачность окна от 85 до 100%, выключить анимации и фонового орла. Для полупрозрачности нужен композитор. В «Настройки → Заставка» выберите от 5 до 10 секунд. По умолчанию используется 7 секунд. При долгой инициализации заставка остаётся до её завершения. Пропуск по Esc сохранён.
 
-If your repository includes `privacyguard.spec`, build directly from it:
+«Обзор» показывает долю включённых мер в группе «Защита». Все они имеют одинаковый вес. Это доля настроек, а не измеренный уровень анонимности. Временные функции учитываются по текущему состоянию переключателя. Набор на Windows исключает TZ. Индекс аудита рассчитывается отдельно. Откройте «Инструкцию» для краткого руководства с переходами к функциям.
 
-```powershell
-pyinstaller --noconfirm --clean privacyguard.spec
-```
+## Изолированный браузер
 
-### 3. Option B — Build Manually (Windows `.exe`)
+1. Создайте или разблокируйте хранилище в «Настройки → Туннели и маршруты». Добавьте VLESS с Xray или SOCKS5h с IP сервера без логина и пароля. Обычный SOCKS не шифрует участок до прокси. Пользуйтесь доверенным провайдером.
+2. В «Браузере» укажите установленный Chromium, Chrome, Edge или Brave и выберите профиль. Сохраните известный внешний IPv4 выхода в шифрованном хранилище. Это может быть другой адрес, чем адрес прокси. Смена ссылки сбрасывает привязку. Хранилище со связанным IP требует версии Hub 1.1 или новее.
+3. Разрешите Online, нажмите «Проверить IP и открыть». Hub запрашивает IPv4 по маршруту через сервис из настроек и сверяет его **до запуска**. При несовпадении выход через Direct не используется. Изменения хранилища и переход Offline завершают управляемый процесс. Сохраните данные заранее.
+4. На Linux можно включить переменную TZ=UTC только для нового процесса. Поддержка зависит от сборки. Изолированное окно использует отдельный профиль и кеш сессии, отключает синхронизацию и расширения, запрашивает ограничение WebRTC. Реальный IP меняет маршрут. География, отпечаток, IP всех соединений и работа системных сервисов не гарантируются. Сверка одного адреса не покрывает будущие соединения, IPv6 и другие приложения. Дополнительные компоненты Chromium могут обходить настройки прокси. См. [документацию Chromium](https://www.chromium.org/developers/design-documents/network-stack/socks-proxy/) и [описание профилей](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/user_data_dir.md).
+5. При штатном завершении временный каталог удаляется. После сбоя могут сохраниться временные файлы. Скачанные файлы вне каталога останутся. Обычный запуск из каталога приложений не использует этот изолированный режим.
 
-Run the following from the project root in **PowerShell** with `.venv` active:
+## Кеширование
 
-```powershell
-pyinstaller --noconfirm --clean --onefile --windowed --name PrivacyGuardHub `
-  --add-data "data;data" `
-  --hidden-import PIL._tkinter_finder `
-  main.py
-```
+Встроенный кеш Chromium соблюдает правила сайтов. Hub не расшифровывает чужой HTTPS и не записывает историю запросов всей ОС. В памяти Hub хранится только до 32 кратких сведений об ASN и стране, если сервер разрешил публичное кеширование. Записи разделены по маршруту и подтверждённому IP. Время жизни ограничено 5 минутами. Offline, блокировка хранилища и отключение кеша удаляют записи. IP, TLS и состояние VPN проверяются заново. См. [правила HTTP-кеширования](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching).
 
-* **If you have an `assets/` folder** (e.g., `eagle_splash.gif`), append ``--add-data "assets;assets"`` to the command.
-* **Custom app icon (optional):** add ``--icon "assets\icon.ico"`` if an icon file is present.
-* **Faster startup (`--onedir`):** replace `--onefile` with `--onedir` to produce a folder with all libraries already extracted (recommended if `--onefile` startup feels slow).
-* **Output location:** find the built app in `dist/PrivacyGuardHub.exe` (`--onefile`) or `dist/PrivacyGuardHub/` (`--onedir`).
+## Первые действия
 
-*(In Command Prompt `cmd.exe`, replace the PowerShell backtick `` ` `` line continuations with `^`, or run the command on a single line.)*
+1. Откройте «Обзор» и запустите полный аудит. В Offline доступны локальные сокеты, DNS-настройки, адаптеры и информация о брандмауэре. Недостаточные права ограничивают полноту данных.
+2. «Утечки и сеть» показывает результаты для выбранного маршрута. В Online выполняются исходящие HTTPS-запросы к api.ipify.org, api6.ipify.org и ipinfo.io/json. Сервисы видят выходной адрес. Первые два URL заменяются в настройках. Запросы для разных семейств IP и ASN могут выходить через разные узлы. Сторож VPN запускается вручную и в Online периодически запрашивает IPv4.
+3. «Порты и процессы» показывает локальные TCP и UDP. Метки риска определяются по адресу привязки и номеру порта. Извне доступность не проверяется. Балл начинается с 100, за Critical вычитается 20, за Warning 7. Минимум 0. Пропущенная проверка может завысить итог.
+4. «Каталог приложений» содержит 36 справочных записей. Это набор приложений, сервисов и образов с разными лицензиями. Наличие карточки не подтверждает безопасность конкретной сборки. Имена процессов и типовые пути дают приблизительные результаты. Для установленной вне Hub переносимой программы можно указать исполняемый файл вручную. CLI-инструменты без аргументов могут немедленно завершиться. Проверяйте путь в диалоге запуска.
+5. «Проверка URL / TLS» по умолчанию разбирает строку локально. При снятом флажке в Online для HTTPS выполняется TLS-handshake с указанным хостом. Устаревший TLS может отклоняться системной политикой до чтения сертификата.
+6. В «Файлы и OPSEC» сравнивайте SHA-256 по независимому доверенному источнику. GPG требует локально импортированного ключа. Сверяйте отпечаток подписанта. Устранение метаданных поддерживается для однослойных JPEG, PNG, WebP, TIFF и базовых свойств PDF/DOCX. Сохраняется копия с суффиксом _clean. Копии с таким именем не перезаписываются. Для замены оригинала нужны флажок и подтверждение. Перекодирование способно изменить качество и цветопередачу, нарушить цифровую подпись. Перед публикацией проверьте результат, вложения, водяные знаки и историю правок.
+7. Для экспорта завершите полный аудит. Открытые отчёты могут содержать IP и имена интерфейсов. Для шифрования используйте отдельный длинный пароль. Расшифровка открывает Markdown в памяти.
+8. В настройках переключатель стартового Offline применяется при следующем запуске. Переключатель слева действует на текущий сеанс.
 
-### 4. Building a Standalone Binary on Linux
+## Туннели
 
-On Linux, the `--add-data` path separator is `:` instead of `;`:
+В разделе «Настройки → Туннели и маршруты» откройте или создайте хранилище. Минимальная длина нового мастер-пароля 12 символов. Восстановление пароля не предусмотрено. Сохраните резервную копию tunnels.enc.json отдельно. Файл содержит профили в конверте AES-256-GCM с Scrypt. Изменённый профиль заменяется полным URI. Отображается тип и часть случайного ID.
 
-```bash
-pyinstaller --noconfirm --clean --onefile --windowed --name PrivacyGuardHub \
-  --add-data "data:data" \
-  --hidden-import PIL._tkinter_finder \
-  main.py
-```
+Вставьте ссылку либо заполните поля сервера, логина и пароля. Для ручного VLESS используйте UUID в поле логина и параметры запроса в последнем поле. Нажмите «Собрать URI», затем «Добавить». Укажите доверенный Xray отдельно и проверьте его версию и конфигурацию. Hub использует stdin, локальный SOCKS5 без UDP и максимум три управляемых процесса. Не защищённый паролем loopback доступен другим локальным пользователям. [Параметры TLS Xray](https://xtls.github.io/en/config/transports/tls.html) зависят от версии. Опция отключения проверки сертификата игнорируется с предупреждением.
 
-*(Add `--add-data "assets:assets"` if your project contains an `assets/` directory.)*
+По умолчанию используется Direct. Выбранный профиль при недоступности вызывает ошибку. Для SOCKS5h запрашивается удалённое разрешение имени цели. Имя самого прокси может разрешаться локально. Обычный HTTP-прокси не шифрует участок до прокси. Настройка HTTPS-прокси в [httpx-socks](https://pypi.org/project/httpx-socks/) экспериментальная.
 
-The binary is saved to `dist/PrivacyGuardHub`.
+Offline закрывает доступ новым сетевым операциям Hub, запрашивает остановку текущих и останавливает управляемые процессы Xray. Уже отправленные пакеты отозвать нельзя. Блокировка хранилища очищает ссылки на секреты в памяти Python без гарантии обнуления всех копий. Системный firewall и маршруты не изменяются. Внешние приложения и браузер имеют собственный доступ к сети. Прокси передаётся дочерней программе только по флажку, через переменные окружения, без учётных данных. Программа может игнорировать их, особенно в Flatpak. Для Tor Browser эта функция отключена.
 
-### Notes & Troubleshooting
+### Проверка IP через 2IP.ua
 
-- **Third-party binaries are not bundled:** `Xray-core` and optional CLI tools (`gpg`, `exiftool`) are intentionally excluded from the build. Users configure their paths separately inside the app.
-- **Keep data files clean:** Before distributing the build, remove `build/`, `dist/`, and verify no personal files (`config.json`, `tunnels.enc.json`, logs, or reports) are placed inside `data/` or `assets/`.
-- **Missing CustomTkinter theme/font files:** Recent PyInstaller releases bundle CustomTkinter assets automatically via `pyinstaller-hooks-contrib`. If you use an older PyInstaller version and see a theme error, upgrade PyInstaller or add `--collect-data customtkinter`.
-- **Debugging a crash on launch:** Temporarily remove `--windowed` and run the executable from a terminal so any Python traceback stays visible.
-- **Antivirus false positives:** Unsigned `--onefile` PyInstaller executables are frequently flagged by Windows Defender or other scanners. Consider distributing `--onedir`, code-signing your release binary, or publishing SHA-256 checksums alongside GitHub Releases.
+Включите Online и выберите «Защита → Проверка IP». Оставьте поле пустым для проверки внешнего адреса текущего подключения или введите один публичный IPv4 либо IPv6. По умолчанию действует маршрут «Утечки и сеть». Можно выбрать другой туннель для этой проверки. Нажмите «Проверить IP» или Enter.
+
+Hub обращается только к [публичному API 2IP.ua](https://2ip.ua/ua/api/our-api). Сервис видит адрес выхода и запрошенный IP. Метод Geo-IP возвращает примерное местоположение сети. Для IPv4 Hub дополнительно запрашивает провайдера и номер автономной системы по тому же адресу. Если второй запрос недоступен, географические данные остаются на экране. Лимит каждого метода составляет 10 запросов в сутки с одного IP. При включённом Offline запросы заблокированы.
+
+Город и координаты могут относиться к узлу провайдера или VPN. По ним нельзя установить точное местоположение человека. Hub не ведёт историю этих проверок. Кнопка «Скопировать результат» помещает данные в системный буфер обмена.
+
+### API аккаунта GeoNode
+
+В Online откройте «Настройки → Туннели и маршруты → API аккаунта GeoNode». Введите логин и пароль **прокси** из кабинета провайдера и нажмите «Проверить сеансы». Используйте отдельные данные прокси. Никогда не вводите здесь мастер-пароль Hub.
+
+Hub запрашивает [первую страницу активных сеансов](https://docs.geonode.com/docs/api-reference/sticky-session/get-list-active/get) через основной маршрут. Приложение показывает общее число сеансов и коды стран первых четырёх записей. Число сеансов аккаунта может превышать четыре. Оно не определяет лимит бесплатных выходов Hub.
+
+[Авторизация Basic](https://docs.geonode.com/docs/api-reference) действует только для этого HTTPS-запроса к app-api.geonode.com. Поля очищаются перед отправкой. Данные входа не сохраняются на диске. Переадресации отключены. При выборе бесплатного профиля GeoNode основным маршрутом запрос к аккаунту блокируется до выбора доверенного маршрута. Запрос только читает статистику. Hub не создаёт и не завершает платные сеансы.
+
+### Бесплатные IP GeoNode
+
+1. Выключите Offline, откройте «Настройки → Туннели и маршруты» и разблокируйте хранилище. Нажмите «Использовать бесплатный IP». После подтверждения Hub подключит первый проверенный выход SOCKS5h. Для ручного выбора сохранённого профиля используйте «Подключить для Hub».
+2. При поиске Hub проверяет исходный IPv4 через [ipify](https://www.ipify.org/) и запрашивает до 20 кандидатов из [публичного списка GeoNode](https://geonode.com/free-proxy-list) по основному маршруту. Каждый кандидат проверяется отдельным HTTPS-запросом к ipify через этот прокси. Сетевой бюджет поиска составляет 35 секунд. Если рабочий адрес не найден, исходные маршруты остаются в силе.
+3. **Каждые 5 секунд** активный общий прокси проходит проверку через ipify. В настройках отображаются IPv4 и время HTTPS-запроса. При задержке от 2 секунд, ошибке или несовпадении IPv4 Hub проверяет следующий резервный выход. При успешной замене баннер показывает причину, старый и новый адреса. Смена маршрута прерывает текущие сетевые операции и изолированный сеанс браузера.
+4. Если замена не прошла проверку, новые запросы Hub приостанавливаются. В следующем цикле Hub проверит основной выход ещё раз и при необходимости попробует следующий резерв. При недоступности всех кандидатов Hub не переходит на Direct. Если список пуст, нужно дождаться восстановления прокси или явно отключить его и заново запустить поиск. Недоступность самого ipify тоже может привести к приостановке.
+5. Непроверенные варианты хранятся только в памяти. При рабочем прокси Hub обновляет список через него каждые 5 минут, при ошибке API повторяет запрос через минуту. В зашифрованном хранилище остаётся до четырёх разных выходов в пределах общего лимита десяти профилей. При заполнении свободных мест новый рабочий выход заменяет недоступную запись GeoNode. Личные профили сохраняются. «Перепроверить и очистить» удаляет сохранённые выходы GeoNode после двух неудачных проверок.
+
+Фоновые проверки не занимают строку загрузок. Offline и блокировка хранилища останавливают мониторинг. «Отключить прокси Hub» возвращает предыдущие маршруты, включая Direct, если он был выбран. Подключение также снимается при закрытии Hub. API аккаунта GeoNode при общем прокси недоступен.
+
+Настройки ОС остаются прежними. Для совместимых приложений каталога передача прокси требует флажка «Прокси при запуске». Внешние программы могут игнорировать настройки. Системный браузер из Hub при общем прокси не запускается. SOCKS5h передаёт разрешение имён прокси, шифрование соединения с сайтом обеспечивает HTTPS. Хеширование не обеспечивает конфиденциальность трафика.
+
+Проверка подтверждает доступ к одному сервису на момент запроса. Публичный прокси может вести журнал, раскрыть ваш IP и читать незашифрованный трафик. Не используйте его для аккаунтов, платежей и личных данных.
+
+## Границы проверки
+
+Обнаружение VPN основано на названиях интерфейсов. Системные DNS и доступность IPv6 дают признаки риска. Hub не подтверждает путь всех DNS-пакетов и не проверяет WebRTC внутри браузера. Быстрые переходы Offline не заменяют системную блокировку трафика. Не используйте оценки как доказательство анонимности.
+
+Справочные сведения о статусе поддержки и настройках необходимо сверять с конкретной версией. См. [Briar](https://briarproject.org/news/2026-maintenance-mode/), [NextDNS в Privacy Guides](https://wiki.privacyguides.org/tools/services/dns/), [Session](https://getsession.org/). Официальные адреса остальных проектов указаны в data/privacy_apps.json.
+
+## Проверки разработчика
+
+~~~bash
+python3 -m venv .venv-dev
+.venv-dev/bin/python -m pip install -r requirements-dev.txt
+.venv-dev/bin/python -m pip check
+.venv-dev/bin/python -m pytest -q --timeout=90
+.venv-dev/bin/python main.py --smoke-test
+~~~
+
+Тесты ядра используют временные файлы и имитации внешних процессов и сети. Упрощённый запуск без pytest возможен через python3 -m unittest discover -s tests. Проверки недоступных дополнительных библиотек при этом будут отмечены как пропущенные. Самопроверка GUI требует дисплей и открывает тестовые экраны с временными данными.

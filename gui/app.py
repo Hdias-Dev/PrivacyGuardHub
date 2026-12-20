@@ -11,6 +11,7 @@ from tkinter import messagebox
 from typing import Callable, Any
 import customtkinter as c
 from core import host_audit,leak_check
+from core.browser import PROJECT_CHANNEL
 from core.logger import LOG
 from core.models import AuditSnapshot
 from core.network_guard import NetworkGuard
@@ -20,7 +21,8 @@ from . import theme
 from .task_status import Activity, ActivityBar, Completion, IDLE, INFO_READY
 from .window import LinuxRedraw, WindowBar, repaint, setup_scaling
 from .motion import install_wheel
-from .widgets import ToastBanner,label,AnimatedSwitch
+from .site_dialog import request_site
+from .widgets import ChannelLink,ToastBanner,label,AnimatedSwitch
 from .views.dashboard_view import Dashboard
 from .views.ports_view import Ports
 from .views.leaks_view import Leaks
@@ -101,19 +103,24 @@ class App(c.CTk):
             c.CTkFrame(divider,height=1,fg_color=theme.EDGE).pack(side="left",fill="x",expand=True,padx=(12,0))
             position += 1
             for i in indices:
-                b = c.CTkButton(side,text=NAMES[i],anchor="w",height=29,border_spacing=7,corner_radius=10,
+                b = c.CTkButton(side,text=NAMES[i],anchor="w",height=29,border_spacing=4,corner_radius=10,
                     font=c.CTkFont(size=14),fg_color="transparent",text_color=theme.TEXT,
                     hover_color=theme.EDGE,command=lambda n=i:self.navigate(n))
                 b.grid(row=position,column=0,sticky="ew",padx=10,pady=1)
                 position += 1
                 self.buttons[i] = b
         c.CTkFrame(side,height=1,fg_color=theme.EDGE).grid(row=position+1,sticky="ew",padx=19,pady=6)
+        self.channel = ChannelLink(side, lambda: request_site(self, PROJECT_CHANNEL))
+        self.channel.grid(row=position+2,sticky="ew",padx=16)
         self.off = AnimatedSwitch(side,text="Offline-режим",command=self.switch,progress_color="#0EAB8D")
-        self.off.grid(row=position+2,pady=6,sticky="w",padx=20)
+        self.off.grid(row=position+3,pady=(5,0),sticky="w",padx=20)
         if self.guard.offline:
             self.off.select()
+        credit = c.CTkLabel(side,text="create by PrivacyGuard Team",height=18,
+                            font=c.CTkFont(size=12),text_color=theme.SOFT)
+        credit.grid(row=position+4,sticky="w",padx=20,pady=(2,0))
         self.watch_label = c.CTkLabel(side,text="Сторож VPN   ·   выкл",text_color=theme.SOFT)
-        self.watch_label.grid(row=position+3,pady=(2,12),sticky="w",padx=20)
+        self.watch_label.grid(row=position+5,pady=(2,8),sticky="w",padx=20)
         body = c.CTkFrame(self,fg_color="transparent")
         body.grid(row=1,column=1,sticky="nsew",padx=22,pady=12)
         header = c.CTkFrame(body,fg_color="transparent",height=50)
@@ -332,6 +339,7 @@ class App(c.CTk):
         """Показать маршрут текущего действия."""
         key = self.guard.route_id(action,route)
         self.chip.configure(text="OFFLINE" if self.guard.offline else "ONLINE   ·   "+(
+            "Прокси недоступен" if self.guard.hub_unavailable else
             "Direct" if key=="direct" else self.profiles.get(key,"Недоступен")))
         self.off.configure(text="Offline-режим")
 
@@ -343,6 +351,7 @@ class App(c.CTk):
         self.route_label()
         if len(self.views)==len(NAMES):
             self.views[0].refresh()
+            self.views[7].tunnels.sync_watch()
             self.views[9].refresh()
         if offline:
             self.runner.cancel(self.activity.current)
